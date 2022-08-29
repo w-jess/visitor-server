@@ -1,0 +1,44 @@
+spring:
+  autoconfigure:
+    exclude: com.alibaba.druid.spring.boot.autoconfigure.DruidDataSourceAutoConfigure
+  datasource:
+    dynamic:
+      primary: mysql
+      strict: false
+      datasource:
+        mysql:
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          url: jdbc:mysql://192.168.1.194:3306/uip?useUnicode=true&characterEncoding=UTF-8&zeroDateTimeBehavior=convertToNull&allowMultiQueries=true&serverTimezone=Asia/Shanghai
+          username: root
+          password: admin123
+        hana:
+          url: jdbc:sap://192.168.1.234:30053?reconnect=true
+          username: CFDBUSER
+          password: Cfdl1235
+          driver-class-name: com.sap.db.jdbc.Driver
+        sqlserver:
+          driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+          url: jdbc:sqlserver://47.110.150.28:1433;DatabaseName=CFMOTO
+          username: CFDBUSER
+          password: Cfdl1234
+      druid:
+        initial-size: 2
+        max-active: 10
+        min-idle: 1
+        max-wait: 10000
+
+sign:
+  ecu:
+    secretkey: ZAoFTIN2Ds8Lhx7u
+  ps:
+    secretkey: ZAoFTIN2Ds8Lhx7u
+
+# 测试环境暂时用的生产，后续有生产环境，改成测试地址
+meike:
+  url: https://www.maycur.com/api/openapi/
+  appCode: UI1906111E6O54W3
+  appPwd: bwRpD9zDTiMpRyyvYWH84RDJQWyJYfNfCjXLJqXNkDKpL4nLqAx2jMFP3qJwGvKM
+
+dingtalk:
+  keyWord: uip
+  url: https://oapi.dingtalk.com/robot/send?access_token=764b2ead9c756ac34bd8e133f4e4344c8b784957aa6ffe6552dd92d676d73b5f

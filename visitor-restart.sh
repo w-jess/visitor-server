@@ -1,0 +1,48 @@
+#/bin/bash
+app=uip-api
+env=$1
+PID=`ps -ef | grep java | grep $app |awk '{print $2}'`
+
+if [ ! $env ]
+  then
+  echo "Please specify args 'test|prod'"
+  exit
+fi
+
+if [ -n "$PID" ]; then
+	#kill -15 $PID
+	echo "before: $PID"
+
+    kill -15 $PID
+    #每5秒判断进程是否已经被杀掉，如果超过120秒没有被杀掉，退出脚本
+    i=5
+    while [ $i -le 120 ];do
+      sleep 5
+      echo "===After $i seconds==="
+      AfterPID=`ps -ef | grep java | grep $app |awk '{print $2}'`
+
+
+      if [ ! ${AfterPID} ]; then
+        echo "===$app already been killed==="
+        break
+      else
+        if [ $i -lt 120 ];then
+          echo "===$app is being killed==="
+          i=$[i+5]
+        else
+          echo "===$app cannot been killed==="
+          exit 1
+        fi
+      fi
+    done
+  
+
+   nohup  java -Dspring.profiles.active=$env -jar  /usr/local/app/uip/$app.jar  >> /usr/local/app/uip/sys.log 2>&1 &
+   sleep 3
+   newPID=`ps -ef | grep java | grep $app |awk '{print $2}'`
+
+   echo "now   : $newPID"
+else
+   echo "starting"
+   nohup  java -Dspring.profiles.active=$env -jar  /usr/local/app/uip/$app.jar  >> /usr/local/app/uip/sys.log 2>&1 &
+fi
