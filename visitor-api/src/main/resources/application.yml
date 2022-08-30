@@ -19,3 +19,9 @@ mybatis-plus:
   global-config:
     sql-parser-cache: true
     refresh: true
+
+
+logging:
+  level:
+    org.redisson.connection.DNSMonitor: error
+    org.apache.http.wire: error
