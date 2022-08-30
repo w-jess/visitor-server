@@ -38,6 +38,7 @@ public class UserFacadeImpl implements UserFacade {
     private TokenManager tokenManager;
     @Resource
     private WechatBean wechatBean;
+
     @Override
     public Result<UserLoginBO> loginByCode(String code) {
         log.info("进入用户登录接口，code：{}", code);
@@ -46,7 +47,7 @@ public class UserFacadeImpl implements UserFacade {
         }
         //根据code获取openid
         JSONObject wxLoginJson = wechatBean.getWxLoginJson(code);
-        if (wxLoginJson == null) {
+        if (wxLoginJson == null || StringUtils.isBlank(wxLoginJson.getString("openid"))) {
             DingAlarmUtils.alarmException("code获取session失败,code=" + code);
             return Result.buildResult(BizResultCodeEnum.WX_CODE_SESSION_ERROR);
         }
