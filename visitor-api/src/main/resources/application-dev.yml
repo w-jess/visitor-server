@@ -23,19 +23,19 @@ spring:
 #        connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000
 #        use-global-data-source-stat: true
 
-#  redis:
-#    host: 192.168.1.147
-#    port: 6379
-#    database: 0
-#    password:
-#    timeout: 3000
-#    jedis:
-#      pool:
-#        max-idle: 300
-#        max-wait: 1000ms
-#        max-total: 500
-#        test-on-borrow: true
-#        test-on-return: true
+  redis:
+    host: 192.168.1.147
+    port: 6379
+    database: 0
+    password: Cfmoto@123
+    timeout: 3000
+    jedis:
+      pool:
+        max-idle: 300
+        max-wait: 1000ms
+        max-total: 500
+        test-on-borrow: true
+        test-on-return: true
 
 
 dingtalk:

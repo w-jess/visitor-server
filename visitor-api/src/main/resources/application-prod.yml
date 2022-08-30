@@ -1,44 +1,43 @@
 spring:
-  autoconfigure:
-    exclude: com.alibaba.druid.spring.boot.autoconfigure.DruidDataSourceAutoConfigure
   datasource:
-    dynamic:
-      primary: mysql
-      strict: false
-      datasource:
-        mysql:
-          driver-class-name: com.mysql.cj.jdbc.Driver
-          url: jdbc:mysql://rm-bp1twsd9h4bw98a2b.mysql.rds.aliyuncs.com:3306/uip?useUnicode=true&characterEncoding=UTF-8&zeroDateTimeBehavior=convertToNull&allowMultiQueries=true&serverTimezone=Asia/Shanghai
-          username: uiproot
-          password: Uip@CfdL2022
-        hana:  #60.191.107.3 ¹«Íøip
-          url: jdbc:sap://60.191.107.3:30053?reconnect=true
-          username: CFDBUSER
-          password: Cfdl1235
-          driver-class-name: com.sap.db.jdbc.Driver
-        sqlserver:
-          driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
-          url: jdbc:sqlserver://47.110.150.28:1433;DatabaseName=CFMOTO
-          username: CFDBUSER
-          password: Cfdl1234
-      druid:
-        initial-size: 2
-        max-active: 10
-        min-idle: 1
-        max-wait: 10000
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://rm-bp1twsd9h4bw98a2b.mysql.rds.aliyuncs.com:3306/visitor?useUnicode=true&characterEncoding=UTF-8&zeroDateTimeBehavior=convertToNull&allowMultiQueries=true&serverTimezone=Asia/Shanghai
+    username: uiproot
+    password: Uip@CfdL2022
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      initial-size: 2
+      min-idle: 1
+      max-active: 10
+      max-wait: 10000
+      time-between-eviction-runsMillis: 60000
+      min-evictable-idle-timeMillis: 300000
+      validation-query: select 1
+      test-while-idle: true
+      test-on-borrow: true
+      test-on-return: false
+      pool-prepared-statements: true
+      max-open-prepared-statements: 20
+      max-pool-prepared-statement-per-connection-size: 20
+      filters: stat
+  #        connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000
+  #        use-global-data-source-stat: true
 
+  redis:
+    host:
+    port: 6379
+    database: 0
+    password: Cfmoto@123
+    timeout: 3000
+    jedis:
+      pool:
+        max-idle: 300
+        max-wait: 1000ms
+        max-total: 500
+        test-on-borrow: true
+        test-on-return: true
 
-sign:
-  ecu:
-    secretkey: oN2LhAx7uDs8FTIZ
-  ps:
-    secretkey: oN2LhAx7uDs8FTIZ
-
-meike:
-  url: https://www.maycur.com/api/openapi/
-  appCode: UI1906111E6O54W3
-  appPwd: bwRpD9zDTiMpRyyvYWH84RDJQWyJYfNfCjXLJqXNkDKpL4nLqAx2jMFP3qJwGvKM
 
 dingtalk:
-  keyWord: uip
+  keyWord: visitor
   url: https://oapi.dingtalk.com/robot/send?access_token=05c62444d9f02bb5c1b07cf6cd28222fe7ef3663a63e26e433b74dc61e1d2e03

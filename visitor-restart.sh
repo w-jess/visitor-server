@@ -1,5 +1,5 @@
 #/bin/bash
-app=uip-api
+app=visitor-api
 env=$1
 PID=`ps -ef | grep java | grep $app |awk '{print $2}'`
 
@@ -37,12 +37,12 @@ if [ -n "$PID" ]; then
     done
   
 
-   nohup  java -Dspring.profiles.active=$env -jar  /usr/local/app/uip/$app.jar  >> /usr/local/app/uip/sys.log 2>&1 &
+   nohup  java -Dspring.profiles.active=$env -jar  /usr/local/app/visitor/$app.jar  >> /usr/local/app/visitor/sys.log 2>&1 &
    sleep 3
    newPID=`ps -ef | grep java | grep $app |awk '{print $2}'`
 
    echo "now   : $newPID"
 else
    echo "starting"
-   nohup  java -Dspring.profiles.active=$env -jar  /usr/local/app/uip/$app.jar  >> /usr/local/app/uip/sys.log 2>&1 &
+   nohup  java -Dspring.profiles.active=$env -jar  /usr/local/app/visitor/$app.jar  >> /usr/local/app/visitor/sys.log 2>&1 &
 fi
