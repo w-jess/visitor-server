@@ -1,14 +1,15 @@
 package com.cf.visitor.api.controller;
 
 
-import com.alibaba.fastjson.JSON;
+import com.cf.support.authertication.UserAuthenticationServer;
+import com.cf.support.authertication.token.dto.UserSessionDTO;
 import com.cf.support.result.Result;
 import com.cf.support.utils.BeanConvertorUtils;
-import com.cf.visitor.api.request.AddEcuReq;
-import com.cf.visitor.dao.po.EcuItemsPO;
-import com.cf.visitor.dao.po.EcuPO;
-import com.cf.visitor.services.service.EcuService;
-import io.swagger.annotations.ApiOperation;
+import com.cf.uip.facade.bo.UserLoginBO;
+import com.cf.uip.facade.facade.UserFacade;
+import com.cf.visitor.api.request.LoginByCodeReq;
+import com.cf.visitor.api.response.UserLoginResp;
+import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -16,33 +17,36 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
-import java.util.List;
 
-/**
- * ecu接口
- */
 @Slf4j
 @RestController
 @RequestMapping("/user")
+@Api(tags = "用户接口")
 public class UserController {
 
     @Resource
-    private EcuService ecuService;
+    private UserAuthenticationServer userAuthenticationServer;
 
-    @ApiOperation(value = "新增ECU零部件接口", notes = "新增ECU零部件接口")
-    @PostMapping("/add")
-    public Result addEcu(@Valid @RequestBody AddEcuReq param, HttpServletRequest httpServletRequest) {
+    @Resource
+    private UserFacade userFacade;
 
-        log.info("addEcu,params={}", JSON.toJSON(param));
-
-        EcuPO ecuPO = new EcuPO();
-        BeanConvertorUtils.copy(param, ecuPO);
-
-        List<EcuItemsPO> ecuItems = BeanConvertorUtils.copyList(param.getEcuItems(), EcuItemsPO.class);
-        Result result = ecuService.save(ecuPO, ecuItems);
-        log.info("addEcu,result={}", JSON.toJSON(result));
-        return result;
+    private UserSessionDTO getUser() {
+        return userAuthenticationServer.getCurrentUser();
     }
+
+    /**
+     * 微信授权登录
+     *
+     * @param param
+     * @return
+     */
+    @PostMapping("/loginByCode")
+    public Result<UserLoginResp> loginByCode(@RequestBody LoginByCodeReq param) {
+        Result<UserLoginBO> facadeResult = userFacade.loginByCode(param.getCode());
+        if (!facadeResult.isSuccess()) {
+            return BeanConvertorUtils.map(facadeResult, Result.class);
+        }
+        return Result.buildSuccessResult(BeanConvertorUtils.map(facadeResult.getData(), UserLoginResp.class));
+    }
+
 }

@@ -22,22 +22,30 @@
             <property name="forceBigDecimals" value="false"/>
         </javaTypeResolver>
         <!-- 生成Model类存放位置 -->
-        <javaModelGenerator targetPackage="com.cf.visitor.dao.po.mysql" targetProject="src/main/java">
+        <javaModelGenerator targetPackage="com.cf.visitor.dao.po" targetProject="src/main/java">
             <property name="enableSubPackages" value="true"/>
             <property name="trimStrings" value="false"/>
         </javaModelGenerator>
         <!-- 生成映射文件存放位置 -->
-        <sqlMapGenerator targetPackage="mapping/mysql" targetProject="src/main/resources" >
+        <sqlMapGenerator targetPackage="mapping" targetProject="src/main/resources" >
             <property name="enableSubPackages" value="true"/>
         </sqlMapGenerator>
         <!-- 生成Dao类存放位置 -->
-        <javaClientGenerator type="XMLMAPPER" targetPackage="com.cf.visitor.dao.mapper.mysql" targetProject="src/main/java" >
+        <javaClientGenerator type="XMLMAPPER" targetPackage="com.cf.visitor.dao.mapper" targetProject="src/main/java" >
             <property name="enableSubPackages" value="true" />
 
         </javaClientGenerator>
         <!-- 生成对应表及类名 -->
 
-        <table tableName="parking_free" domainObjectName="ParkingFreePO"
+<!--        <table tableName="user" domainObjectName="UserPO"-->
+<!--               enableCountByExample="false"-->
+<!--               enableUpdateByExample="false"-->
+<!--               enableDeleteByExample="false"-->
+<!--               enableSelectByExample="false"-->
+<!--               selectByExampleQueryId="false">-->
+<!--        </table>-->
+
+        <table tableName="admin_user" domainObjectName="AdminUserPO"
                enableCountByExample="false"
                enableUpdateByExample="false"
                enableDeleteByExample="false"

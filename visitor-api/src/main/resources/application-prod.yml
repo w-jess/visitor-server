@@ -37,6 +37,13 @@ spring:
         test-on-borrow: true
         test-on-return: true
 
+#jwt 秘钥
+jwt:
+  secret: 56ac34bd8e133f4e4344c8b784957aa6ffe6552dd92
+
+wechat:
+  appId: wx41dc8404dfb84860
+  secret: bd6b93a133e83519e70d8dd76c74ba54
 
 dingtalk:
   keyWord: visitor
