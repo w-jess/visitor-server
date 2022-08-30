@@ -24,7 +24,7 @@ import javax.annotation.Resource;
  */
 
 @RestController
-@RequestMapping("/adminuser")
+@RequestMapping("/admin/user")
 @Api(tags = "后台用户管理相关")
 public class AdminUserController {
 

@@ -8,6 +8,7 @@
     <result column="last_active_at" jdbcType="TIMESTAMP" property="lastActiveAt" />
   </resultMap>
   <sql id="Base_Column_List">
+        user_id,open_id,state,last_active_at
   </sql>
   <insert id="insertSelective" keyColumn="user_id" keyProperty="userId" parameterType="com.cf.visitor.dao.po.UserPO" useGeneratedKeys="true">
     insert into user
