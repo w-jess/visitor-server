@@ -1,8 +1,6 @@
 package com.cf.visitor.api.controller;
 
 
-import com.cf.support.authertication.UserAuthenticationServer;
-import com.cf.support.authertication.token.dto.UserSessionDTO;
 import com.cf.support.result.Result;
 import com.cf.support.utils.BeanConvertorUtils;
 import com.cf.uip.facade.bo.UserLoginBO;
@@ -25,14 +23,7 @@ import javax.annotation.Resource;
 public class UserController {
 
     @Resource
-    private UserAuthenticationServer userAuthenticationServer;
-
-    @Resource
     private UserFacade userFacade;
-
-    private UserSessionDTO getUser() {
-        return userAuthenticationServer.getCurrentUser();
-    }
 
     /**
      * 微信授权登录
