@@ -149,6 +149,12 @@ public class ReserveRecordService {
             if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 2 && (record.getState() == 2 || record.getState() == 7)) {
                 record.setState(8);
             }
+            /**
+             * TODO:预约时间段内显示已到达
+             */
+            if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 0){
+                record.setState(5);
+            }
         }
         List<ReserveRecordBO> reserveRecordBOS = BeanConvertorUtils.copyList(records, ReserveRecordBO.class);
         return new PageResponse<>(reserveRecordBOS, param.getPageNo(), currentUserDate.getTotal(), param.getPageSize());
@@ -207,9 +213,6 @@ public class ReserveRecordService {
         ReserveRecordPO queryReserveRecord = reserveRecordMapper.queryCurrentStateByReserveRecordId(reserveRecordPO);
         /**
          * 如果获取到的状态不为已通过并且有取消接口状态
-         */
-        /**
-         * TODO: 带调试
          */
         System.out.println(queryReserveRecord.getState());
         if (queryReserveRecord.getState() != 2 && queryReserveRecord.getState() != 7) {

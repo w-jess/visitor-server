@@ -98,7 +98,6 @@ public class ReserveController {
                 return Result.buildErrorResult("预约失败");
         }
         // 获取当前登录用户id
-        // TODO: userid获取需要改一下
         param.setUserId(getUser().getUserId());
         ReserveRecordDTO reserveRecordDTO = new ReserveRecordDTO();
         BeanConvertorUtils.copy(param, reserveRecordDTO);
