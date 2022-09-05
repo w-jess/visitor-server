@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cf.visitor.dao.mapper.ReserveRecordPOMapper">
+  <resultMap id="BaseResultMap" type="com.cf.visitor.dao.po.ReserveRecordPO">
+    <id column="reserve_record_id" jdbcType="BIGINT" property="reserveRecordId" />
+    <result column="user_id" jdbcType="BIGINT" property="userId" />
+    <result column="type" jdbcType="INTEGER" property="type" />
+    <result column="reserve_date" jdbcType="DATE" property="reserveDate" />
+    <result column="reserve_time" jdbcType="VARCHAR" property="reserveTime" />
+    <result column="name" jdbcType="VARCHAR" property="name" />
+    <result column="tel" jdbcType="VARCHAR" property="tel" />
+    <result column="rec_number" jdbcType="INTEGER" property="recNumber" />
+    <result column="sex" jdbcType="BIT" property="sex" />
+    <result column="id_no" jdbcType="VARCHAR" property="idNo" />
+    <result column="rec_desc" jdbcType="VARCHAR" property="recDesc" />
+    <result column="rec_business" jdbcType="VARCHAR" property="recBusiness" />
+    <result column="rec_welcome" jdbcType="VARCHAR" property="recWelcome" />
+    <result column="speak_need" jdbcType="BIT" property="speakNeed" />
+    <result column="department" jdbcType="VARCHAR" property="department" />
+    <result column="dep_name" jdbcType="VARCHAR" property="depName" />
+    <result column="dep_tel" jdbcType="VARCHAR" property="depTel" />
+    <result column="special_req" jdbcType="VARCHAR" property="specialReq" />
+    <result column="reason" jdbcType="VARCHAR" property="reason" />
+    <result column="state" jdbcType="INTEGER" property="state" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    reserve_record_id, user_id, type, reserve_date, reserve_time, name, tel, rec_number,
+    sex, id_no, rec_desc, rec_business, rec_welcome, speak_need, department, dep_name, 
+    dep_tel, special_req, reason, state
+  </sql>
+  <update id="updateByPrimaryKeySelective" parameterType="com.cf.visitor.dao.po.ReserveRecordPO">
+    update reserve_record
+    <set>
+      <if test="reason != null">
+        reason = #{reason,jdbcType=VARCHAR},
+      </if>
+      <if test="state != null">
+        state = #{state,jdbcType=INTEGER},
+      </if>
+    </set>
+    where reserve_record_id = #{reserveRecordId,jdbcType=BIGINT}
+  </update>
+  <select id="getReserveRecords" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from reserve_record
+    <where>
+      DATE_FORMAT(reserve_date, '%Y%m%d' ) >= DATE_FORMAT( CURDATE( ) , '%Y%m%d' )
+      <if test="item.type != null">
+        and type = #{item.type,jdbcType=INTEGER}
+      </if>
+      <if test="item.reserveDate != null">
+        and reserve_date = #{item.reserveDate,jdbcType=DATE}
+      </if>
+      <if test="item.name != null">
+        and name like concat('%',#{item.name},'%')
+      </if>
+      <if test="item.depName != null">
+        and dep_name like concat('%',#{item.depName},'%')
+      </if>
+      <if test="item.state != null">
+        and state = #{item.state,jdbcType=INTEGER}
+      </if>
+    </where>
+        order by reserve_date desc
+  </select>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from reserve_record
+    where reserve_record_id = #{reserveRecordId,jdbcType=BIGINT}
+  </select>
+</mapper>

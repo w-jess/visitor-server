@@ -45,7 +45,15 @@
 <!--               selectByExampleQueryId="false">-->
 <!--        </table>-->
 
-        <table tableName="admin_user" domainObjectName="AdminUserPO"
+        <table tableName="reserve_rule_config" domainObjectName="reserveRuleConfigPO"
+               enableCountByExample="false"
+               enableUpdateByExample="false"
+               enableDeleteByExample="false"
+               enableSelectByExample="false"
+               selectByExampleQueryId="false">
+        </table>
+
+        <table tableName="reserve_record" domainObjectName="reserveRecordPO"
                enableCountByExample="false"
                enableUpdateByExample="false"
                enableDeleteByExample="false"

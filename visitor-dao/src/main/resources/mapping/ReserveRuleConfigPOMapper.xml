@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cf.visitor.dao.mapper.ReserveRuleConfigPOMapper">
+  <resultMap id="BaseResultMap" type="com.cf.visitor.dao.po.ReserveRuleConfigPO">
+    <id column="reserve_rule_config_id" jdbcType="BIGINT" property="reserveRuleConfigId" />
+    <result column="rule_date" jdbcType="DATE" property="ruleDate" />
+    <result column="rule_start_tm" jdbcType="VARCHAR" property="ruleStartTm" />
+    <result column="rule_end_tm" jdbcType="VARCHAR" property="ruleEndTm" />
+    <result column="rule_number" jdbcType="INTEGER" property="ruleNumber" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    reserve_rule_config_id, rule_date, rule_start_tm, rule_end_tm, rule_number
+  </sql>
+  <select id="getRuleRecords" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from reserve_rule_config
+    <where>
+      DATE_FORMAT(rule_date, '%Y%m%d' ) >= DATE_FORMAT( CURDATE( ) , '%Y%m%d' )
+    </where>
+    order by rule_date desc
+  </select>
+  <insert id="insertList" parameterType="java.util.List">
+    <foreach collection="list" item="item" separator=";"  index="index">
+    insert into reserve_rule_config (rule_date, rule_start_tm, rule_end_tm, rule_number)
+    values (#{item.ruleDate,jdbcType=DATE}, #{item.ruleStartTm,jdbcType=VARCHAR},
+      #{item.ruleEndTm,jdbcType=VARCHAR},#{item.ruleNumber,jdbcType=INTEGER})
+    </foreach>
+  </insert>
+  <delete id="deleteList" parameterType="java.util.List">
+    <foreach collection="list" item="item" separator=";"  index="index">
+    delete from reserve_rule_config
+    where reserve_rule_config_id = #{item}
+    </foreach>
+  </delete>
+  <select id="countByDate" resultType="java.lang.Integer">
+    select count(*)
+    from reserve_rule_config
+    where rule_date = #{ruleDate,jdbcType=DATE}
+  </select>
+  <select id="getRuleRecordsByDate" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from reserve_rule_config
+    where rule_date = #{ruleDate,jdbcType=DATE}
+  </select>
+</mapper>

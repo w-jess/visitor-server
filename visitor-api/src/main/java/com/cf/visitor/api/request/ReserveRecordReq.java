@@ -12,9 +12,6 @@ public class ReserveRecordReq extends PageRequest {
      */
     private Long reserveRecordId;
 
-    /**
-     * userid
-     */
     private Long userId;
 
     /**
@@ -22,9 +19,6 @@ public class ReserveRecordReq extends PageRequest {
      */
     private Integer type;
 
-    /**
-     * 预约日期
-     */
     private Date reserveDate;
 
     /**
