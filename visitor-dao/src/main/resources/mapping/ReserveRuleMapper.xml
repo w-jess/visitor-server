@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cf.visitor.dao.mapper.ReserveRuleMapper">
+    <resultMap id="BaseResultMap" type="com.cf.visitor.dao.po.ReserveRulePO">
+        <result column="reserve_rule_config_id" property="reserveRuleConfigId"></result>
+        <result column="rule_date" property="ruleDate"></result>
+        <result column="rule_start_tm" property="ruleStartTm"></result>
+        <result column="rule_end_tm" property="ruleEndTm"></result>
+        <result column="rule_number" property="ruleNumber"></result>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        reserve_rule_config_id,rule_date,rule_start_tm,rule_number,rule_end_tm
+    </sql>
+
+    <select id="queryAllDate" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from reserve_rule_config
+        where rule_date>= date_sub(now(), interval 1 day)
+    </select>
+
+    <select id="queryTimeByDate" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from reserve_rule_config
+        <where>
+            <if test="ruleDate!=null">
+                rule_date = #{ruleDate}
+            </if>
+        </where>
+    </select>
+
+</mapper>

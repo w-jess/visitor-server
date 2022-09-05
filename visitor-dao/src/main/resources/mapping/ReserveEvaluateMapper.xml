@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cf.visitor.dao.mapper.ReserveEvaluateMapper">
+    <resultMap id="BaseResultMap" type="com.cf.visitor.dao.po.ReserveEvaluatePO">
+        <id column="reserve_evaluate_id" jdbcType="BIGINT" property="reserveEvaluateId" />
+        <result column="reserve_record_id" property="reserveRecordId"></result>
+        <result column="user_id" property="userId"></result>
+        <result column="evaluate_rank" jdbcType="VARCHAR" property="evaluateRank" />
+        <result column="evaluate_desc" jdbcType="INTEGER" property="evaluateDesc" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        reserve_record_id,user_id,reserve_evaluate_id,evaluate_rank,evaluate_desc
+  </sql>
+    <insert id="insert">
+        insert into
+        reserve_evaluate
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="reserveEvaluateId != null">
+                reserve_evaluate_id,
+            </if>
+            <if test="reserveRecordId != null">
+                reserve_record_id,
+            </if>
+            <if test="userId != null">
+                user_id,
+            </if>
+            <if test="evaluateRank != null">
+                evaluate_rank,
+            </if>
+            <if test="evaluateDesc != null">
+                evaluate_desc,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="reserveEvaluateId != null">
+                #{reserveEvaluateId},
+            </if>
+            <if test="reserveRecordId != null">
+                #{reserveRecordId},
+            </if>
+            <if test="userId != null">
+                #{userId},
+            </if>
+            <if test="evaluateRank != null">
+                #{evaluateRank},
+            </if>
+            <if test="evaluateDesc != null">
+                #{evaluateDesc},
+            </if>
+        </trim>
+    </insert>
+
+    <select id="queryEvaluateByReserveEvaluate" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from reserve_evaluate
+        where reserve_record_id=#{reserveRecordId}
+    </select>
+
+</mapper>
