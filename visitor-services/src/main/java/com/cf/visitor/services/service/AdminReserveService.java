@@ -2,7 +2,7 @@ package com.cf.visitor.services.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.cf.support.handler.GlobalExceptionHandler;
+import com.cf.support.exception.BusinessException;
 import com.cf.support.result.PageResponse;
 import com.cf.support.result.Result;
 import com.cf.support.utils.BeanConvertorUtils;
@@ -43,13 +43,11 @@ public class AdminReserveService {
 		List<ReserveRecordPO> records = reserveRecords.getRecords();
 		List<ReserveRecordBO> reserveRecordBOS = BeanConvertorUtils.copyList(records, ReserveRecordBO.class);
 		for(ReserveRecordPO recordPO:records){
-			for(ReserveRecordBO recordBO:reserveRecordBOS){
-				if(!recordPO.getReserveRecordId().equals(recordBO.getReserveRecordId()))
-				{
-					continue;
+			for(ReserveRecordBO recordBO:reserveRecordBOS) {
+				if (recordPO.getReserveRecordId().equals(recordBO.getReserveRecordId())) {
+					String recTime = DateFormatUtils.format(recordPO.getReserveDate(), "yyyy-MM-dd") + " " + recordPO.getReserveTime();
+					recordBO.setRecTime(recTime);
 				}
-				String recTime = DateFormatUtils.format(recordPO.getReserveDate(),"yyyy-MM-dd") + " " + recordPO.getReserveTime();
-				recordBO.setRecTime(recTime);
 			}
 		}
 		return new PageResponse<>(reserveRecordBOS, param.getPageNo(), reserveRecords.getTotal(), param.getPageSize());
@@ -99,40 +97,18 @@ public class AdminReserveService {
 		return reserveRuleConfigBOS;
 	}
 
-	@Transactional()
-	public Result saveConfig(List<ReserveRuleAddDTO> aParam, List<Long> bParam) {
-		List<ReserveRuleConfigPO> aList = BeanConvertorUtils.copyList(aParam, ReserveRuleConfigPO.class);
+	@Transactional
+	public Result saveConfig(List<ReserveRuleAddDTO> addList, List<Long> deleteList) {
+		List<ReserveRuleConfigPO> poList = BeanConvertorUtils.copyList(addList, ReserveRuleConfigPO.class);
 		//已配置限制最多配置6个
-		int dateCount = reserveRuleConfigPOMapper.countByDate(aList.get(0).getRuleDate());
-		if (dateCount + aList.size() - bParam.size() > 6) {
+		int dateCount = reserveRuleConfigPOMapper.countByDate(poList.get(0).getRuleDate());
+		if (dateCount + poList.size() - deleteList.size() > 6) {
 			return Result.buildErrorResult("最多配置6个时间段");
 		}
-		//批量新增并判断时间段重合
-		if (aList != null && !aList.isEmpty()) {
-			List<ReserveRuleConfigPO> records = reserveRuleConfigPOMapper.getRuleRecordsByDate(aList.get(0).getRuleDate());
-			List<Map<String, String>> originList = new ArrayList<>();
-			for(ReserveRuleConfigPO record:records) {
-				Map<String, String> map1 = new HashMap<>();
-				map1.put("start", formatDate(DateFormatUtils.format(record.getRuleDate(),"yyyy-MM-dd") + record.getRuleStartTm()));
-				map1.put("end", formatDate(DateFormatUtils.format(record.getRuleDate(),"yyyy-MM-dd") + record.getRuleEndTm()));
-				originList.add(map1);
-			}
-			for(int i=0; i<aList.size(); i++){
-				String startTime=DateFormatUtils.format(aList.get(i).getRuleDate(),"yyyy-MM-dd") + " " + aList.get(i).getRuleStartTm();
-				String endTime=DateFormatUtils.format(aList.get(i).getRuleDate(),"yyyy-MM-dd") + " " + aList.get(i).getRuleEndTm();
-				if(!isNormal(startTime,endTime,originList)){
-					aList.remove(i);
-				}
-			}
-			if(aList!=null && !aList.isEmpty()) {
-				reserveRuleConfigPOMapper.insertList(aList);
-			}
-		}
 		//批量删除
-		if(bParam!=null && !bParam.isEmpty()) {
-			reserveRuleConfigPOMapper.deleteList(bParam);
+		if (deleteList != null && !deleteList.isEmpty()) {
 			List<ReserveRecordPO> reserveRecordPOS = reserveRecordPOMapper.selectALL();
-			List<ReserveRuleConfigPO> recordsByIds = reserveRuleConfigPOMapper.getRuleRecordsByIds(bParam);
+			List<ReserveRuleConfigPO> recordsByIds = reserveRuleConfigPOMapper.getRuleRecordsByIds(deleteList);
 			List<Map<String, String>> mapList = new ArrayList();
 			for (ReserveRecordPO recordPO : reserveRecordPOS) {
 				Map<String, String> map = new HashMap();
@@ -147,12 +123,29 @@ public class AdminReserveService {
 				String startTime = DateFormatUtils.format(record.getRuleDate(), "yyyy-MM-dd") + " " + record.getRuleStartTm();
 				String endTime = DateFormatUtils.format(record.getRuleDate(), "yyyy-MM-dd") + " " + record.getRuleEndTm();
 				if (!isNormal(startTime, endTime, mapList)) {
-					GlobalExceptionHandler e = new GlobalExceptionHandler();
-					Exception ex = new Exception("事务回滚");
-					//throw ex;
-					return e.exceptionHandler(ex);
+					return Result.buildErrorResult("删除的配置中已有预约记录");
 				}
 			}
+			reserveRuleConfigPOMapper.deleteList(deleteList);
+		}
+		//批量新增并判断时间段重合
+		if (poList != null && !poList.isEmpty()) {
+			List<ReserveRuleConfigPO> records = reserveRuleConfigPOMapper.getRuleRecordsByDate(poList.get(0).getRuleDate());
+			List<Map<String, String>> originList = new ArrayList<>();
+			for (ReserveRuleConfigPO record : records) {
+				Map<String, String> map = new HashMap<>();
+				map.put("start", formatDate(DateFormatUtils.format(record.getRuleDate(), "yyyy-MM-dd") + record.getRuleStartTm()));
+				map.put("end", formatDate(DateFormatUtils.format(record.getRuleDate(), "yyyy-MM-dd") + record.getRuleEndTm()));
+				originList.add(map);
+			}
+			for (ReserveRuleConfigPO po : poList) {
+				String startTime = DateFormatUtils.format(po.getRuleDate(), "yyyy-MM-dd") + " " + po.getRuleStartTm();
+				String endTime = DateFormatUtils.format(po.getRuleDate(), "yyyy-MM-dd") + " " + po.getRuleEndTm();
+				if (!isNormal(startTime, endTime, originList)) {
+					throw new BusinessException("新增配置时间段有重合");
+				}
+			}
+			reserveRuleConfigPOMapper.insertList(poList);
 		}
 		return Result.buildSuccessResult();
 	}

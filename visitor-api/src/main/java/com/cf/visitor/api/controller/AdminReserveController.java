@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -50,10 +51,10 @@ public class AdminReserveController {
     @AdminOptLogTitle("获取预约记录详情接口")
     @PostMapping(value = "/detail")
     @ApiOperation(value = "获取预约记录详情接口", notes = "获取预约记录详情接口")
-    public Result<ReserveRecordResp> detailRecord(@RequestBody ReserveRecordByIdReq param){
-        ReserveRecordBO result = adminReserveService.detailRecord(param.getReserveRecordId());
+    public Result<ReserveRecordResp> detailRecord(@RequestBody Long reserveRecordId) {
+        ReserveRecordBO result = adminReserveService.detailRecord(reserveRecordId);
         ReserveRecordResp recordResp = new ReserveRecordResp();
-        BeanConvertorUtils.copy(result,recordResp);
+        BeanConvertorUtils.copy(result, recordResp);
         return Result.buildSuccessResult(recordResp);
     }
 
@@ -78,17 +79,17 @@ public class AdminReserveController {
     @AdminOptLogTitle(" 获取配置记录明细接口")
     @PostMapping(value = "/config/item")
     @ApiOperation(value = " 获取配置记录明细接口", notes = " 获取配置记录明细接口")
-    public Result<List<ReserveRuleConfigResp>> itemConfig(@RequestBody ReserveRuleConfigReq param) {
-        List<ReserveRuleConfigBO> result = adminReserveService.itemConfig(param.getRuleDate());
-        List<ReserveRuleConfigResp> reserveRuleConfigResps = BeanConvertorUtils.copyList(result,ReserveRuleConfigResp.class);
+    public Result<List<ReserveRuleConfigResp>> itemConfig(@RequestBody Date ruleDate) {
+        List<ReserveRuleConfigBO> result = adminReserveService.itemConfig(ruleDate);
+        List<ReserveRuleConfigResp> reserveRuleConfigResps = BeanConvertorUtils.copyList(result, ReserveRuleConfigResp.class);
         return Result.buildSuccessResult(reserveRuleConfigResps);
     }
 
     @AdminOptLogTitle("保存配置接口")
     @PostMapping(value = "/config/save")
     @ApiOperation(value = "保存配置接口", notes = "保存配置接口")
-    public Result<String> saveConfig(@RequestBody ReserveRuleSaveReq param) {
+    public Result saveConfig(@RequestBody ReserveRuleSaveReq param) {
         List<ReserveRuleAddDTO> addDTOS = BeanConvertorUtils.copyList(param.getAddList(), ReserveRuleAddDTO.class);
-        return adminReserveService.saveConfig(addDTOS,param.getDeleteList());
+        return adminReserveService.saveConfig(addDTOS, param.getDeleteList());
     }
 }
