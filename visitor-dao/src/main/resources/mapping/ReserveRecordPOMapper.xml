@@ -62,12 +62,17 @@
         and state = #{item.state,jdbcType=INTEGER}
       </if>
     </where>
-        order by reserve_date desc
+    order by reserve_date desc
   </select>
   <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
     select
-    <include refid="Base_Column_List" />
+    <include refid="Base_Column_List"/>
     from reserve_record
     where reserve_record_id = #{reserveRecordId,jdbcType=BIGINT}
+  </select>
+  <select id="selectALL" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from reserve_record
   </select>
 </mapper>

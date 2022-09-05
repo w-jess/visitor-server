@@ -89,26 +89,26 @@ public class AdminReserveService {
 	public List<ReserveRuleConfigBO> itemConfig(Date ruleDate){
 		List<ReserveRuleConfigPO> records = reserveRuleConfigPOMapper.getRuleRecordsByDate(ruleDate);
 		List<ReserveRuleConfigBO> reserveRuleConfigBOS = BeanConvertorUtils.copyList(records, ReserveRuleConfigBO.class);
-		for (ReserveRuleConfigPO record:records){
-			for(ReserveRuleConfigBO recordBO:reserveRuleConfigBOS){
-				if(record.getReserveRuleConfigId().equals(recordBO.getReserveRuleConfigId())){
-					recordBO.setRuleTime(record.getRuleStartTm()+"-"+record.getRuleEndTm());
+		for (ReserveRuleConfigPO record : records) {
+			for (ReserveRuleConfigBO recordBO : reserveRuleConfigBOS) {
+				if (record.getReserveRuleConfigId().equals(recordBO.getReserveRuleConfigId())) {
+					recordBO.setRuleTime(record.getRuleStartTm() + "-" + record.getRuleEndTm());
 				}
 			}
 		}
 		return reserveRuleConfigBOS;
 	}
 
-	@Transactional
+	@Transactional()
 	public Result saveConfig(List<ReserveRuleAddDTO> aParam, List<Long> bParam) {
 		List<ReserveRuleConfigPO> aList = BeanConvertorUtils.copyList(aParam, ReserveRuleConfigPO.class);
 		//已配置限制最多配置6个
 		int dateCount = reserveRuleConfigPOMapper.countByDate(aList.get(0).getRuleDate());
-		if(dateCount + aList.size() - bParam.size() > 6){
+		if (dateCount + aList.size() - bParam.size() > 6) {
 			return Result.buildErrorResult("最多配置6个时间段");
 		}
 		//批量新增并判断时间段重合
-		if(aList!=null && !aList.isEmpty()) {
+		if (aList != null && !aList.isEmpty()) {
 			List<ReserveRuleConfigPO> records = reserveRuleConfigPOMapper.getRuleRecordsByDate(aList.get(0).getRuleDate());
 			List<Map<String, String>> originList = new ArrayList<>();
 			for(ReserveRuleConfigPO record:records) {
@@ -131,11 +131,27 @@ public class AdminReserveService {
 		//批量删除
 		if(bParam!=null && !bParam.isEmpty()) {
 			reserveRuleConfigPOMapper.deleteList(bParam);
-			//TODO
-			if(true) {
-				GlobalExceptionHandler e = new GlobalExceptionHandler();
-				Exception ex = new Exception("事务回滚");
-				return e.exceptionHandler(ex);
+			List<ReserveRecordPO> reserveRecordPOS = reserveRecordPOMapper.selectALL();
+			List<ReserveRuleConfigPO> recordsByIds = reserveRuleConfigPOMapper.getRuleRecordsByIds(bParam);
+			List<Map<String, String>> mapList = new ArrayList();
+			for (ReserveRecordPO recordPO : reserveRecordPOS) {
+				Map<String, String> map = new HashMap();
+				String[] split = recordPO.getReserveTime().split("-");
+				String startTime = DateFormatUtils.format(recordPO.getReserveDate(), "yyyy-MM-dd") + split[0];
+				String endTime = DateFormatUtils.format(recordPO.getReserveDate(), "yyyy-MM-dd") + split[1];
+				map.put("start", formatDate(startTime));
+				map.put("end", formatDate(endTime));
+				mapList.add(map);
+			}
+			for (ReserveRuleConfigPO record : recordsByIds) {
+				String startTime = DateFormatUtils.format(record.getRuleDate(), "yyyy-MM-dd") + " " + record.getRuleStartTm();
+				String endTime = DateFormatUtils.format(record.getRuleDate(), "yyyy-MM-dd") + " " + record.getRuleEndTm();
+				if (!isNormal(startTime, endTime, mapList)) {
+					GlobalExceptionHandler e = new GlobalExceptionHandler();
+					Exception ex = new Exception("事务回滚");
+					//throw ex;
+					return e.exceptionHandler(ex);
+				}
 			}
 		}
 		return Result.buildSuccessResult();

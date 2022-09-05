@@ -38,10 +38,18 @@
     from reserve_rule_config
     where rule_date = #{ruleDate,jdbcType=DATE}
   </select>
-  <select id="getRuleRecordsByDate" resultMap="BaseResultMap">
-    select
-    <include refid="Base_Column_List" />
-    from reserve_rule_config
-    where rule_date = #{ruleDate,jdbcType=DATE}
-  </select>
+	<select id="getRuleRecordsByDate" resultMap="BaseResultMap">
+		select
+		<include refid="Base_Column_List"/>
+		from reserve_rule_config
+		where rule_date = #{ruleDate,jdbcType=DATE}
+	</select>
+	<select id="getRuleRecordsByIds" parameterType="java.util.List" resultMap="BaseResultMap">
+		<foreach collection="list" item="item" separator=";" index="index">
+			select
+			<include refid="Base_Column_List"/>
+			from reserve_rule_config
+			where reserve_rule_config_id = #{item}
+		</foreach>
+	</select>
 </mapper>
