@@ -31,6 +31,14 @@ public enum BizResultCodeEnum implements ResultCode {
     WX_CODE_SESSION_ERROR(102003, "code获取session失败"),
     USER_CLOSED(102004, "用户已封禁"),
 
+    /* 103 业务类*/
+    NO_OPTIONAL_DATE(103001, "没有可选日期"),
+
+    NO_LEFT_NUMBER_CHOICE(103002, "当前时间段人数已满"),
+
+    ALREADY_RESERVED(103003, "您已预约过"),
+
+    ID_CANNOT_BE_NULL(104004, "id不能为空"),
 
     ;
 

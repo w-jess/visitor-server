@@ -16,10 +16,10 @@ public interface ReserveRecordMapper {
     IPage<ReserveRecordPO> getCurrentUserDate(Page<?> page, @Param("item") ReserveRecordPO userId);
 
     // 更新state状态
-    Integer updateStateByReserveRecordId(ReserveRecordPO reserveRecordPO);
+    Integer updateStateByReserveRecordId(Long reserveRecordId, Integer state);
 
     // 查询state状态
-    ReserveRecordPO queryCurrentStateByReserveRecordId(ReserveRecordPO reserveRecordPO);
+    ReserveRecordPO queryCurrentStateByReserveRecordId(Long reserveRecordId);
 
     // 插入数据库
     Integer insert(ReserveRecordPO reserveRecordPO);

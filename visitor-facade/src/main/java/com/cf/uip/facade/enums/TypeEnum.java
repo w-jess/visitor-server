@@ -1,0 +1,23 @@
+package com.cf.uip.facade.enums;
+
+public enum TypeEnum {
+    TYPE_PERSONAL(1, "个人"),
+    TYPE_INDUSTRIAL_TOURISM(2, "工业旅游"),
+    TYPE_BUSINESS_VISIT(3, "业务来访"),
+    TYPE_VISIT_AND_COMMUNICATION(4, "参观交流"),
+    TYPE_GOVERNMENT_VISIT(5, "政务参观"),
+    TYPE_OTHER(6, "其他");
+
+    private Integer index;
+    private String name;
+
+    TypeEnum(Integer index, String name) {
+        this.index = index;
+        this.name = name;
+    }
+
+    public int getCode() {
+        return index;
+    }
+
+}

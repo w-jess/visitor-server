@@ -50,12 +50,10 @@
         order by reserve_date desc
     </select>
 
-    <update id="updateStateByReserveRecordId" parameterType="com.cf.visitor.dao.po.ReserveRecordPO">
+    <update id="updateStateByReserveRecordId">
         update reserve_record
         <set>
-            <if test="state!=null">
-                state=#{state}
-            </if>
+            state=#{state}
         </set>
         where reserve_record_id =#{reserveRecordId}
     </update>
