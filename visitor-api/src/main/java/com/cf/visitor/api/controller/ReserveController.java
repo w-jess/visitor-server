@@ -15,7 +15,7 @@ import com.cf.uip.facade.enums.TypeEnum;
 import com.cf.visitor.api.request.ReserveEvaluateReq;
 import com.cf.visitor.api.request.ReserveRecordReq;
 import com.cf.visitor.api.request.ReserveReq;
-import com.cf.visitor.api.request.TimeSelectReq;
+import com.cf.visitor.api.request.ReserveTimeSelectReq;
 import com.cf.visitor.api.response.ReserveRecordResp;
 import com.cf.visitor.services.service.ReserveRecordService;
 import io.swagger.annotations.Api;
@@ -123,7 +123,7 @@ public class ReserveController {
 
     @PostMapping(value = "/select/time")
     @ApiOperation(value = "个人获取可选择时间", notes = "个人获取可选择时间")
-    public Result<List<String>> getValidateTime(@RequestBody TimeSelectReq param) {
+    public Result<List<String>> getValidateTime(@RequestBody ReserveTimeSelectReq param) {
         return Result.buildSuccessResult(reserveRecordService.getValidateTime(param.getReserveDate()));
     }
 

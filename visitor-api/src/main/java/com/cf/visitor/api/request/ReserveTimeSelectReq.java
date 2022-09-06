@@ -5,6 +5,6 @@ import lombok.Data;
 import java.util.Date;
 
 @Data
-public class TimeSelectReq {
+public class ReserveTimeSelectReq {
     private Date reserveDate;
 }

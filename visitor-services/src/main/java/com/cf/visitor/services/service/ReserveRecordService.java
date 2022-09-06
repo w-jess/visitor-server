@@ -111,7 +111,6 @@ public class ReserveRecordService {
             /**
              * 将开始时间，结束时间拼接起来
              */
-            // TODO: 时间复杂度太高n^2
             String ruleTime = reserveRulePO.getRuleStartTm() + "-" + reserveRulePO.getRuleEndTm();
             String compareTime = DateFormatUtils.format(reserveRulePO.getRuleDate(), "yyyy-MM-dd") + " " + ruleTime;
             Integer recNum = map.get(compareTime);
@@ -164,7 +163,9 @@ public class ReserveRecordService {
             if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 2 && (record.getState() == StateEnum.STATE_PASSED.getCode() || record.getState() == StateEnum.STATE_TO_BE_CANCELLED.getCode())) {
                 record.setState(StateEnum.STATE_TO_BE_EVALUATED.getCode());
             }
-
+            /**
+             * 在预约时间内
+             */
             if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 0) {
                 record.setState(StateEnum.STATE_ARRIVED.getCode());
             }
@@ -188,7 +189,7 @@ public class ReserveRecordService {
      * @return Integer
      */
     public Integer belongCalendar(String beginTimeStr, String endTimeStr, String format) {
-        // 1.当前时间在时间段开始之前, 2.在结束时间之后，0.在时间段
+        /* 1.当前时间在时间段开始之前, 2.在结束时间之后，0.在时间段*/
         try {
             Date date = new Date();
             if (DateUtils.parseDate(beginTimeStr, format).getTime() > date.getTime()) {
@@ -220,9 +221,9 @@ public class ReserveRecordService {
          */
         ReserveRecordPO queryReserveRecord = reserveRecordMapper.queryCurrentStateByReserveRecordId(reserveRecordId);
         /**
-         * 如果获取到的状态不为已通过并且有取消接口状态
+         * 如果获取到的状态不为已通过
          */
-        if (queryReserveRecord.getState() != StateEnum.STATE_PASSED.getCode() && queryReserveRecord.getState() != StateEnum.STATE_TO_BE_CANCELLED.getCode()) {
+        if (queryReserveRecord.getState() != StateEnum.STATE_PASSED.getCode()) {
             return Result.buildErrorResult();
         }
         /**
@@ -240,18 +241,23 @@ public class ReserveRecordService {
      */
     public Result cancel(Long reserveRecordId) {
         /**
-         * 更新预约记录表的State字段为4，已取消
-         */
-        ReserveRecordPO reserveRecordPO = new ReserveRecordPO();
-        reserveRecordPO.setState(StateEnum.STATE_CANCELLED.getCode());
-        reserveRecordPO.setReserveRecordId(reserveRecordId);
-        /**
          * 判断当前状态是否是已通过
          */
         ReserveRecordPO reserveRecord = reserveRecordMapper.queryCurrentStateByReserveRecordId(reserveRecordId);
         if (reserveRecord.getState() != StateEnum.STATE_PASSED.getCode()) {
             return Result.buildErrorResult("取消失败");
         }
+        /**
+         * 预约时间之前才能取消
+         */
+        String formatDate = DateFormatUtils.format(reserveRecord.getReserveDate(), "yyyy-MM-dd");
+        String[] times = reserveRecord.getReserveTime().split("-");
+        if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") != 1) {
+            return Result.buildErrorResult("当前无法取消");
+        }
+        /**
+         * 更新预约记录表的State字段为4，已取消
+         */
         reserveRecordMapper.updateStateByReserveRecordId(reserveRecordId, StateEnum.STATE_CANCELLED.getCode());
         return Result.buildSuccessResult();
     }
@@ -280,6 +286,14 @@ public class ReserveRecordService {
             // 如果记录为空那就是恶意调接口，
             if (currentReserveRecord == null) {
                 throw new BusinessException("评价失败");
+            }
+            /**
+             * 判断当前时间是否在预约时间之后, 不是就抛异常
+             */
+            String formatDate = DateFormatUtils.format(currentReserveRecord.getReserveDate(), "yyyy-MM-dd");
+            String[] times = currentReserveRecord.getReserveTime().split("-");
+            if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") != 2) {
+                throw new BusinessException("当前无法评价");
             }
             /**
              * 先判断是否已评价, 再插入数据库
