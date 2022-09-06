@@ -2,18 +2,45 @@ package com.cf.visitor.api.response;
 
 import lombok.Data;
 
-import java.util.Date;
-
 @Data
 public class ReserveRecordResp {
-    private Long reserveRecordId;
 
-    private Integer type;
+	private Long reserveRecordId;
 
-    private Date reserveDate;
+	private Long userId;
 
-    private String reserveTime;
+	private Integer type;
 
-    private Integer state;
+	private String recTime;
+
+	private String name;
+
+	private String tel;
+
+	private Integer recNumber;
+
+	private Boolean sex;
+
+	private String idNo;
+
+	private String recDesc;
+
+	private String recBusiness;
+
+	private String recWelcome;
+
+	private Boolean speakNeed;
+
+	private String department;
+
+	private String depName;
+
+	private String depTel;
+
+	private String specialReq;
+
+	private String reason;
+
+	private Integer state;
 
 }

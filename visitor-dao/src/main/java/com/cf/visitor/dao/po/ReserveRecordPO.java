@@ -1,109 +1,205 @@
 package com.cf.visitor.dao.po;
 
-import lombok.Data;
-
 import java.util.Date;
 
-@Data
 public class ReserveRecordPO {
-    /**
-     * 预约记录id
-     */
     private Long reserveRecordId;
 
-    /**
-     * userid
-     */
     private Long userId;
 
-    /**
-     * 类型(1:个人，2:工业旅游，3:业务来访，4:参观交流，5:政务参观，6:其他)
-     */
     private Integer type;
 
-    /**
-     * 预约日期
-     */
     private Date reserveDate;
 
-    /**
-     * 预约时间
-     */
     private String reserveTime;
 
-    /**
-     * 姓名
-     */
     private String name;
 
-    /**
-     * 电话
-     */
     private String tel;
 
-    /**
-     * 人数
-     */
     private Integer recNumber;
 
-    /**
-     * 个人:性别(0:男，1:女)
-     */
-    private int sex;
+    private Boolean sex;
 
-    /**
-     * 个人:身份证
-     */
     private String idNo;
 
-    /**
-     * 描述
-     */
     private String recDesc;
 
-    /**
-     * 来访者单位
-     */
     private String recBusiness;
 
-    /**
-     * 欢迎词
-     */
     private String recWelcome;
 
-    /**
-     * 讲解需求(0:不需要，1:需要)
-     */
-    private int speakNeed;
+    private Boolean speakNeed;
 
-    /**
-     * 对接人部门
-     */
     private String department;
 
-    /**
-     * 对接人姓名
-     */
     private String depName;
 
-    /**
-     * 对接人电话
-     */
     private String depTel;
 
-    /**
-     * 特殊要求
-     */
     private String specialReq;
 
-    /**
-     * 拒绝原因
-     */
     private String reason;
 
-    /**
-     * 状态(1:未审核，2:已通过，3:已拒绝，4:已到达，5:已取消，6:已评价)
-     */
     private Integer state;
 
+    public Long getReserveRecordId() {
+        return reserveRecordId;
+    }
+
+    public void setReserveRecordId(Long reserveRecordId) {
+        this.reserveRecordId = reserveRecordId;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
+
+    public Integer getType() {
+        return type;
+    }
+
+    public void setType(Integer type) {
+        this.type = type;
+    }
+
+    public Date getReserveDate() {
+        return reserveDate;
+    }
+
+    public void setReserveDate(Date reserveDate) {
+        this.reserveDate = reserveDate;
+    }
+
+    public String getReserveTime() {
+        return reserveTime;
+    }
+
+    public void setReserveTime(String reserveTime) {
+        this.reserveTime = reserveTime;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getTel() {
+        return tel;
+    }
+
+    public void setTel(String tel) {
+        this.tel = tel;
+    }
+
+    public Integer getRecNumber() {
+        return recNumber;
+    }
+
+    public void setRecNumber(Integer recNumber) {
+        this.recNumber = recNumber;
+    }
+
+    public Boolean getSex() {
+        return sex;
+    }
+
+    public void setSex(Boolean sex) {
+        this.sex = sex;
+    }
+
+    public String getIdNo() {
+        return idNo;
+    }
+
+    public void setIdNo(String idNo) {
+        this.idNo = idNo;
+    }
+
+    public String getRecDesc() {
+        return recDesc;
+    }
+
+    public void setRecDesc(String recDesc) {
+        this.recDesc = recDesc;
+    }
+
+    public String getRecBusiness() {
+        return recBusiness;
+    }
+
+    public void setRecBusiness(String recBusiness) {
+        this.recBusiness = recBusiness;
+    }
+
+    public String getRecWelcome() {
+        return recWelcome;
+    }
+
+    public void setRecWelcome(String recWelcome) {
+        this.recWelcome = recWelcome;
+    }
+
+    public Boolean getSpeakNeed() {
+        return speakNeed;
+    }
+
+    public void setSpeakNeed(Boolean speakNeed) {
+        this.speakNeed = speakNeed;
+    }
+
+    public String getDepartment() {
+        return department;
+    }
+
+    public void setDepartment(String department) {
+        this.department = department;
+    }
+
+    public String getDepName() {
+        return depName;
+    }
+
+    public void setDepName(String depName) {
+        this.depName = depName;
+    }
+
+    public String getDepTel() {
+        return depTel;
+    }
+
+    public void setDepTel(String depTel) {
+        this.depTel = depTel;
+    }
+
+    public String getSpecialReq() {
+        return specialReq;
+    }
+
+    public void setSpecialReq(String specialReq) {
+        this.specialReq = specialReq;
+    }
+
+    public String getReason() {
+        return reason;
+    }
+
+    public void setReason(String reason) {
+        this.reason = reason;
+    }
+
+    public Integer getState() {
+        return state;
+    }
+
+    public void setState(Integer state) {
+        this.state = state;
+    }
 }

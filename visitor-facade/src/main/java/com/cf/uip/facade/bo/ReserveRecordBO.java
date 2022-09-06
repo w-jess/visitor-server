@@ -9,12 +9,16 @@ import java.util.Date;
 public class ReserveRecordBO implements Serializable {
     private Long reserveRecordId;
 
-    private Integer type;
+	private Long userId;
+
+	private Integer type;
 
     private Date reserveDate;
 
     private String reserveTime;
 
-    private Integer state;
+    private String recTime;
+
+	private Integer state;
 
 }
