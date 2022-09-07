@@ -17,6 +17,7 @@ import com.cf.visitor.dao.mapper.ReserveRuleMapper;
 import com.cf.visitor.dao.po.ReserveEvaluatePO;
 import com.cf.visitor.dao.po.ReserveRecordPO;
 import com.cf.visitor.dao.po.ReserveRulePO;
+import com.cf.visitor.services.integration.DingFacadeClient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.time.DateFormatUtils;
 import org.springframework.stereotype.Service;
@@ -59,6 +60,8 @@ public class ReserveRecordService {
              * 如果是个人的话自动通过，
              * TODO: 钉钉通知管理员，短信通知访客
              */
+            DingFacadeClient.reservePush("【CFMOTO机车文化展厅】您好！您已预约成功，点击小程序了解详情。请按预约时间准时前往，CFMOTO期待您的到来！温馨提示：如不能按时到达请提前取消预约");
+
             param.setState(StateEnum.STATE_PASSED.getCode());
         }
         ReserveRecordPO reserveRecordPO = new ReserveRecordPO();
@@ -285,7 +288,7 @@ public class ReserveRecordService {
          * 如果记录为空那就是恶意调接口，
          */
         if (currentReserveRecord == null) {
-            throw new BusinessException("当前无待评价的记录，评价失败");
+            return Result.buildErrorResult("当前无待评价的记录，评价失败");
         }
         /**
          * 判断当前时间是否在预约时间之后, 不是就抛异常
@@ -293,13 +296,13 @@ public class ReserveRecordService {
         String formatDate = DateFormatUtils.format(currentReserveRecord.getReserveDate(), "yyyy-MM-dd");
         String[] times = currentReserveRecord.getReserveTime().split("-");
         if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") != 2) {
-            throw new BusinessException(BizResultCodeEnum.CANNOT_EVALUATE_BEFORE_REVERSED_TIME.getMsg());
+            return Result.buildResult(BizResultCodeEnum.CANNOT_EVALUATE_BEFORE_REVERSED_TIME);
         }
         /**
          * 先判断是否已评价, 再插入数据库
          */
         if (reserveEvaluateMapper.queryEvaluateByReserveEvaluate(reserveRecordId) != null) {
-            throw new BusinessException(BizResultCodeEnum.EVALUATED_ALREADY.getMsg());
+            return Result.buildResult(BizResultCodeEnum.EVALUATED_ALREADY);
         }
         reserveEvaluateMapper.insert(reserveEvaluatePO);
         /**

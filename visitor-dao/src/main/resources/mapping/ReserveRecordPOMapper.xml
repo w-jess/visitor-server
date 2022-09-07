@@ -81,7 +81,7 @@
     <include refid="Base_Column_List"/>
     from reserve_record
     <where>
-      <if test="reserveTime!=null and reserveTime!=''">
+      <if test="reserveDate!=null">
         reserve_date= #{reserveDate}
       </if>
     </where>
@@ -126,16 +126,16 @@
       <if test="reserveDate!=null">
         reserve_date,
       </if>
-      <if test="reserveTime!=null and reserveTime!=''">
+      <if test="reserveTime!=null">
         reserve_time,
       </if>
       <if test="type!=null">
         `type`,
       </if>
-      <if test="name!=null and name!=''">
+      <if test="name!=null">
         `name`,
       </if>
-      <if test="tel!=null and tel!=''">
+      <if test="tel!=null">
         tel,
       </if>
       <if test="recNumber!=null">
@@ -145,31 +145,31 @@
       <if test="sex!=null">
         sex,
       </if>
-      <if test="idNo!=null and idNo!=''">
+      <if test="idNo!=null">
         id_no,
       </if>
-      <if test="recDesc!=null and recDesc!=''">
+      <if test="recDesc!=null">
         rec_desc,
       </if>
-      <if test="recBusiness!=null and recBusiness!=''">
+      <if test="recBusiness!=null">
         rec_business,
       </if>
-      <if test="recWelcome!=null and recWelcome!=''">
+      <if test="recWelcome!=null">
         `rec_welcome`,
       </if>
       <if test="speakNeed">
         speak_need,
       </if>
-      <if test="department!=null and department!=''">
+      <if test="department!=null">
         department,
       </if>
-      <if test="depName!=null and depName!=''">
+      <if test="depName!=null">
         dep_name,
       </if>
-      <if test="depTel!=null and depTel!=''">
+      <if test="depTel!=null">
         `dep_tel`,
       </if>
-      <if test="specialReq!=null and specialReq!=''">
+      <if test="specialReq!=null">
         special_req,
       </if>
       <if test="state!=null">
@@ -192,10 +192,10 @@
       <if test="type!=null">
         #{type},
       </if>
-      <if test="name!=null and name!=''">
+      <if test="name!=null">
         #{name},
       </if>
-      <if test="tel!=null and tel!=''">
+      <if test="tel!=null">
         #{tel},
       </if>
       <if test="recNumber!=null">
@@ -205,31 +205,31 @@
       <if test="sex!=null">
         #{sex},
       </if>
-      <if test="idNo!=null and id_No!=''">
+      <if test="idNo!=null">
         #{idNo},
       </if>
-      <if test="recDesc!=null and recDesc!=''">
+      <if test="recDesc!=null">
         #{recDesc},
       </if>
-      <if test="recBusiness!=null and recBusiness!=''">
+      <if test="recBusiness!=null">
         #{recBusiness},
       </if>
-      <if test="recWelcome!=null and recWelcome!=''">
+      <if test="recWelcome!=null">
         #{recWelcome},
       </if>
       <if test="speakNeed">
         #{speakNeed},
       </if>
-      <if test="department!=null and department!=''">
+      <if test="department!=null">
         #{department},
       </if>
-      <if test="depName!=null and depName!=''">
+      <if test="depName!=null">
         #{depName},
       </if>
-      <if test="depTel!=null and depTel!=''">
+      <if test="depTel!=null">
         #{depTel},
       </if>
-      <if test="specialReq!=null and specialReq!=''">
+      <if test="specialReq!=null">
         #{specialReq},
       </if>
       <if test="state!=null">
