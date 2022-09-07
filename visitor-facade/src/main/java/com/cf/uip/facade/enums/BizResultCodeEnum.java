@@ -4,7 +4,7 @@ package com.cf.uip.facade.enums;
 import com.cf.support.result.ResultCode;
 
 /**
- * 业务错误信息码表(101开始) 100 101 前三位应用服务  后面3位序号
+ * 业务错误信息码表(101开始) 101 102 前三位模块  后面3位序号
  *
  * @author tasher
  * @created 2021/7/20
@@ -12,7 +12,7 @@ import com.cf.support.result.ResultCode;
 public enum BizResultCodeEnum implements ResultCode {
 
     /**
-     * 100 基础/其他类
+     * 101 基础/其他类
      **/
     OTHER_SYSTEM_ERROR(101001, "系统开小差了，请稍后再试"),
 
@@ -25,23 +25,18 @@ public enum BizResultCodeEnum implements ResultCode {
     TOKEN_BUILD_ERROR(101005, "token生成失败"),
 
 
-    /* 101 用户类 */
+    /* 102 用户类 */
     USER_UN_EXSIT(102001, "用户不存在"),
     USER_UN_LOGIN(102002, "用户未登录"),
     WX_CODE_SESSION_ERROR(102003, "code获取session失败"),
     USER_CLOSED(102004, "用户已封禁"),
 
-    /* 103 业务类*/
+    /* 103 预约类*/
     NO_OPTIONAL_DATE(103001, "没有可选日期"),
-
     NO_LEFT_NUMBER_CHOICE(103002, "当前时间段人数已满"),
-
     ALREADY_RESERVED(103003, "您已预约过"),
-
     EVALUATED_ALREADY(104004, "您已经评价过一次啦"),
-
     CANNOT_EVALUATE_BEFORE_REVERSED_TIME(104005, "未在预约时间之后，当前无法评价"),
-
     CANNOT_CANCEL_BEFORE_REVERSED_TIME(104006, "预约时间之前无法取消"),
 
     ;
