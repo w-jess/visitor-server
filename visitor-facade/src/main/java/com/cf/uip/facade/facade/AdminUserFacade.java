@@ -12,4 +12,7 @@ public interface AdminUserFacade {
     Result<LoginBackBO> login(String emplNo, String password);
 
     Result logout(Long adminId);
+
+    Result updatePwd(String emplNo, String oldPassword,String newPassword);
+
 }

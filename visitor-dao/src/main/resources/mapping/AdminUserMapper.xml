@@ -18,4 +18,8 @@
     from admin_user
     where empl_no = #{emplNo} and state = 1
   </select>
+
+  <update id="updatePwd">
+    update admin_user set password = #{password} where admin_user_id = #{adminUserId}
+  </update>
 </mapper>

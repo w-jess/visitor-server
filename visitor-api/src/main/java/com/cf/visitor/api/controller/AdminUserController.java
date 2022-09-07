@@ -8,6 +8,7 @@ import com.cf.support.utils.BeanConvertorUtils;
 import com.cf.uip.facade.bo.LoginBackBO;
 import com.cf.uip.facade.facade.AdminUserFacade;
 import com.cf.visitor.api.request.LoginReq;
+import com.cf.visitor.api.request.UpdatePwdReq;
 import com.cf.visitor.api.response.LoginResp;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -38,12 +39,6 @@ public class AdminUserController {
         return adminAuthenticationServer.getCurrentUser();
     }
 
-    /**
-     * 登录
-     *
-     * @param param
-     * @return
-     */
     @ApiOperation(value = "登录接口", notes = "登录接口")
     @PostMapping(value = "/login")
     public Result<LoginResp> login(@RequestBody LoginReq param) {
@@ -54,11 +49,6 @@ public class AdminUserController {
         return BeanConvertorUtils.map(facadeResult, Result.class);
     }
 
-    /**
-     * 退出登录
-     *
-     * @return
-     */
     @AdminUserAuthentication
     @PostMapping(value = "/logout")
     @ApiOperation(value = "退出登录", notes = "退出登录")
@@ -66,4 +56,10 @@ public class AdminUserController {
         return adminUserFacade.logout(getAdmin().getAdminId());
     }
 
+    @AdminUserAuthentication
+    @ApiOperation(value = "修改密码接口", notes = "修改密码接口")
+    @PostMapping(value = "/updatePwd")
+    public Result updatePwd(@RequestBody UpdatePwdReq param) {
+        return adminUserFacade.updatePwd(getAdmin().getEmplNo(), param.getOldPassword(), param.getNewPassword());
+    }
 }

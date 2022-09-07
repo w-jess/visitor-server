@@ -3,8 +3,10 @@ package com.cf.visitor.services.facade.impl;
 
 import com.alibaba.fastjson.JSONObject;
 import com.cf.support.authertication.token.TokenManager;
+import com.cf.support.authertication.token.TokenRedisConstant;
 import com.cf.support.authertication.token.dto.AdminSessionDTO;
 import com.cf.support.result.Result;
+import com.cf.support.utils.RedisUtil;
 import com.cf.uip.facade.bo.LoginBackBO;
 import com.cf.uip.facade.facade.AdminUserFacade;
 import com.cf.visitor.dao.po.AdminUser;
@@ -29,8 +31,15 @@ public class AdminUserFacadeImpl implements AdminUserFacade {
     @Resource
     private AdminUserService adminUserService;
 
+    @Resource
+    private RedisUtil redisUtil;
+
+
     public static void main(String[] args) {
-        System.out.println(DigestUtils.md5DigestAsHex("CFDL13967123456".getBytes()));
+        System.out.println(DigestUtils.md5DigestAsHex("CFDL15244123456".getBytes()));
+        System.out.println(DigestUtils.md5DigestAsHex("CFDL13914123456".getBytes()));
+        System.out.println(DigestUtils.md5DigestAsHex("CFDL14966123456".getBytes()));
+        System.out.println(DigestUtils.md5DigestAsHex("CFDL14965123456".getBytes()));
     }
 
     @Override
@@ -60,7 +69,22 @@ public class AdminUserFacadeImpl implements AdminUserFacade {
 
     @Override
     public Result logout(Long adminId) {
-        adminUserService.logout(adminId);
+        String userKey = TokenRedisConstant.ADMIN_SESSION_PREFIX + adminId;
+        redisUtil.del(userKey);
+        return Result.buildSuccessResult();
+    }
+
+    @Override
+    public Result updatePwd(String emplNo, String oldPassword, String newPassword) {
+        AdminUser user = adminUserService.getUserByEmplNo(emplNo);
+        oldPassword = DigestUtils.md5DigestAsHex((emplNo + oldPassword).getBytes());
+        if (!oldPassword.equals(user.getPassword())) {
+            return Result.buildErrorResult("原密码不正确");
+        }
+        String password = DigestUtils.md5DigestAsHex((emplNo + newPassword).getBytes());
+        adminUserService.updatePwd(password, user.getAdminUserId());
+        String userKey = TokenRedisConstant.ADMIN_SESSION_PREFIX + user.getAdminUserId();
+        redisUtil.del(userKey);
         return Result.buildSuccessResult();
     }
 }
