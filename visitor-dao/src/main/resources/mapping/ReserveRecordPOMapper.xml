@@ -31,7 +31,7 @@
   <update id="updateByPrimaryKeySelective" parameterType="com.cf.visitor.dao.po.ReserveRecordPO">
     update reserve_record
     <set>
-      <if test="reason != null">
+      <if test="reason != null and reason!=''">
         reason = #{reason,jdbcType=VARCHAR},
       </if>
       <if test="state != null">
@@ -52,10 +52,10 @@
       <if test="item.reserveDate != null">
         and reserve_date = #{item.reserveDate,jdbcType=DATE}
       </if>
-      <if test="item.name != null">
+      <if test="item.name != null and item.name!=''">
         and name like concat('%',#{item.name},'%')
       </if>
-      <if test="item.depName != null">
+      <if test="item.depName != null and item.depName!=''">
         and dep_name like concat('%',#{item.depName},'%')
       </if>
       <if test="item.state != null">
@@ -81,7 +81,7 @@
     <include refid="Base_Column_List"/>
     from reserve_record
     <where>
-      <if test="reserveTime!=null">
+      <if test="reserveTime!=null and reserveTime!=''">
         reserve_date= #{reserveDate}
       </if>
     </where>
@@ -138,7 +138,7 @@
       <if test="tel!=null and tel!=''">
         tel,
       </if>
-      <if test="recNumber!=null and recNumber!=''">
+      <if test="recNumber!=null">
         rec_number,
       </if>
 
