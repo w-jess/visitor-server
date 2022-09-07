@@ -26,4 +26,6 @@ public interface ReserveRuleConfigPOMapper {
 
     ReserveRuleConfigPO selectByPrimaryKey(@Param("reserveRuleConfigId") Long reserveRuleConfigId);
 
+    int updateRecords(@Param("list") List<ReserveRuleConfigPO> list);
+
 }

@@ -5,6 +5,8 @@ import lombok.Data;
 @Data
 public class ReserveRuleAddReq {
 
+	private Integer optId;
+
 	private Long reserveRuleConfigId;
 
 	private String ruleStartTm;

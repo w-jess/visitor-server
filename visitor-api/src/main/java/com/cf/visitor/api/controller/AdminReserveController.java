@@ -39,7 +39,6 @@ public class AdminReserveController {
     @Resource
     private AdminReserveService adminReserveService;
 
-    @AdminOptLogTitle("获取预约记录分页接口")
     @PostMapping(value = "/record")
     @ApiOperation(value = "获取预约记录分页接口", notes = "获取预约记录分页接口")
     public Result<PageResponse<ReserveRecordResp>> pageRecord(@RequestBody ReserveRecReq param) {
@@ -50,7 +49,6 @@ public class AdminReserveController {
         return Result.buildSuccessResult(new PageResponse(reserveRecordResp, result.getPageNo(), result.getTotal(), result.getPageSize()));
     }
 
-    @AdminOptLogTitle("获取预约记录详情接口")
     @PostMapping(value = "/detail")
     @ApiOperation(value = "获取预约记录详情接口", notes = "获取预约记录详情接口")
     public Result<ReserveRecordResp> detailRecord(@RequestBody Long reserveRecordId) {
@@ -64,12 +62,11 @@ public class AdminReserveController {
     @PostMapping(value = "/opt")
     @ApiOperation(value = "预约操作接口", notes = "预约操作接口")
     public Result optRecord(@RequestBody ReserveOptReq param) {
-        ReserveOptDTO ro = new ReserveOptDTO();
-        BeanConvertorUtils.copy(param,ro);
-        return adminReserveService.optRecord(ro);
+        ReserveOptDTO reserveOptDTO = new ReserveOptDTO();
+        BeanConvertorUtils.copy(param, reserveOptDTO);
+        return adminReserveService.optRecord(reserveOptDTO);
     }
 
-    @AdminOptLogTitle("获取配置记录分页接口")
     @PostMapping(value = "/config/page")
     @ApiOperation(value = "获取配置记录分页接口", notes = "获取配置记录分页接口")
     public Result<PageResponse<ReserveRuleConfigResp>> pageConfig(@RequestBody PageRequest param) {
@@ -78,7 +75,6 @@ public class AdminReserveController {
         return Result.buildSuccessResult(new PageResponse(reserveRuleConfigResp, result.getPageNo(), result.getTotal(), result.getPageSize()));
     }
 
-    @AdminOptLogTitle(" 获取配置记录明细接口")
     @PostMapping(value = "/config/item")
     @ApiOperation(value = " 获取配置记录明细接口", notes = " 获取配置记录明细接口")
     public Result<List<ReserveRuleDateResp>> itemConfig(@RequestBody(required = false) Date ruleDate) {
@@ -90,7 +86,6 @@ public class AdminReserveController {
         return Result.buildSuccessResult(ReserveRuleDateResp);
     }
 
-    @AdminOptLogTitle("删除配置确认接口")
     @PostMapping(value = "/config/check")
     @ApiOperation(value = "删除配置确认接口", notes = "删除配置确认接口")
     public Result checkConfig(@RequestBody Long reserveRuleConfigId) {

@@ -14,11 +14,9 @@
   <select id="getRuleRecords" resultMap="BaseResultMap">
     select
     <include refid="Base_Column_List" />
-    from reserve_rule_config
-    <where>
-      DATE_FORMAT(rule_date, '%Y%m%d' ) >= DATE_FORMAT( CURDATE( ) , '%Y%m%d' )
-    </where>
-    order by rule_date desc
+	  from reserve_rule_config
+	  where rule_date >= CURDATE()
+	  order by rule_date desc
   </select>
   <insert id="insertList" parameterType="java.util.List">
     <foreach collection="list" item="item" separator=";"  index="index">
@@ -71,4 +69,22 @@
 		from reserve_rule_config
 		where reserve_rule_config_id = #{reserveRuleConfigId}
 	</select>
+
+	<update id="updateRecords" parameterType="java.util.List">
+		<foreach collection="list" item="item" separator=";" index="index">
+			update reserve_rule_config
+			<set>
+				<if test="item.ruleStartTm != null">
+					rule_start_tm = #{item.ruleStartTm,jdbcType=VARCHAR},
+				</if>
+				<if test="item.ruleEndTm != null">
+					rule_end_tm = #{item.ruleEndTm,jdbcType=VARCHAR},
+				</if>
+				<if test="item.ruleNumber != null">
+					rule_number = #{item.ruleNumber,jdbcType=INTEGER},
+				</if>
+			</set>
+			where reserve_rule_config_id = #{item.reserveRuleConfigId}
+		</foreach>
+	</update>
 </mapper>

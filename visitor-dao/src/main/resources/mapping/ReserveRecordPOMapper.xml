@@ -45,7 +45,6 @@
     <include refid="Base_Column_List" />
     from reserve_record
     <where>
-      DATE_FORMAT(reserve_date, '%Y%m%d' ) >= DATE_FORMAT( CURDATE( ) , '%Y%m%d' )
       <if test="item.type != null">
         and type = #{item.type,jdbcType=INTEGER}
       </if>
@@ -86,7 +85,22 @@
       </if>
     </where>
   </select>
-
+  <select id="selectBySelective" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from reserve_record
+    <where>
+      <if test="item.reserveDate!=null">
+        and reserve_date = #{item.reserveDate}
+      </if>
+      <if test="item.state!=null">
+        and state = #{item.state}
+      </if>
+      <if test="item.type!=null">
+        and type = #{item.type}
+      </if>
+    </where>
+  </select>
   <select id="getCurrentUserDate" resultMap="BaseResultMap">
     select
     <include refid="Base_Column_List"/>

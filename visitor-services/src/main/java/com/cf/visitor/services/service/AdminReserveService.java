@@ -10,7 +10,9 @@ import com.cf.uip.facade.bo.ReserveRecordBO;
 import com.cf.uip.facade.bo.ReserveRuleConfigBO;
 import com.cf.uip.facade.bo.ReserveRuleDateBO;
 import com.cf.uip.facade.dto.*;
+import com.cf.uip.facade.enums.OptEnum;
 import com.cf.uip.facade.enums.StateEnum;
+import com.cf.uip.facade.enums.TypeEnum;
 import com.cf.visitor.dao.mapper.ReserveRecordPOMapper;
 import com.cf.visitor.dao.mapper.ReserveRuleConfigPOMapper;
 import com.cf.visitor.dao.po.ReserveRecordPO;
@@ -34,12 +36,12 @@ public class AdminReserveService {
 	private ReserveRuleConfigPOMapper reserveRuleConfigPOMapper;
 
 	public PageResponse<ReserveRecordBO> pageRecord(ReserveRecDTO param) {
-		ReserveRecordPO rs = new ReserveRecordPO();
-		BeanConvertorUtils.copy(param, rs);
+		ReserveRecordPO recordPO = new ReserveRecordPO();
+		BeanConvertorUtils.copy(param, recordPO);
 		Page page = new Page();
 		page.setCurrent(param.getPageNo());
 		page.setSize(param.getPageSize());
-		IPage<ReserveRecordPO> reserveRecords = reserveRecordPOMapper.getReserveRecords(page, rs);
+		IPage<ReserveRecordPO> reserveRecords = reserveRecordPOMapper.getReserveRecords(page, recordPO);
 		List<ReserveRecordPO> records = reserveRecords.getRecords();
 		List<ReserveRecordBO> reserveRecordBOS = BeanConvertorUtils.copyList(records, ReserveRecordBO.class);
 		for (ReserveRecordBO recordBO : reserveRecordBOS) {
@@ -49,30 +51,30 @@ public class AdminReserveService {
 	}
 
 	public ReserveRecordBO detailRecord(Long reserveRecordId) {
-		ReserveRecordPO record = reserveRecordPOMapper.selectByPrimaryKey(reserveRecordId);
+		ReserveRecordPO recordPO = reserveRecordPOMapper.selectByPrimaryKey(reserveRecordId);
 		ReserveRecordBO recordBO = new ReserveRecordBO();
-		BeanConvertorUtils.copy(record, recordBO);
+		BeanConvertorUtils.copy(recordPO, recordBO);
 		recordBO.setRecTime(DateFormatUtils.format(recordBO.getReserveDate(), "yyyy-MM-dd") + " " + recordBO.getReserveTime());
 		return recordBO;
 	}
 
 	public Result optRecord(ReserveOptDTO param) {
-		ReserveRecordPO rs = new ReserveRecordPO();
-		BeanConvertorUtils.copy(param, rs);
-		Long id = rs.getReserveRecordId();
+		ReserveRecordPO reserveRecordPO = new ReserveRecordPO();
+		BeanConvertorUtils.copy(param, reserveRecordPO);
+		Long id = reserveRecordPO.getReserveRecordId();
 		ReserveRecordPO recordPO = reserveRecordPOMapper.selectByPrimaryKey(id);
 		if (recordPO == null) {
 			return Result.buildErrorResult("该条记录不存在");
 		}
 		Integer statePO = recordPO.getState();
-		Integer state = rs.getState();
+		Integer state = reserveRecordPO.getState();
 		if (statePO == StateEnum.STATE_UNREVIEWED.getCode() && (state == StateEnum.STATE_PASSED.getCode() || state == StateEnum.STATE_REJECTED.getCode())) {
-			if (state == StateEnum.STATE_REJECTED.getCode() && (rs.getReason() == null || rs.getReason().isEmpty())) {
+			if (state == StateEnum.STATE_REJECTED.getCode() && (reserveRecordPO.getReason() == null || reserveRecordPO.getReason().isEmpty())) {
 				return Result.buildErrorResult("拒绝原因不能为空");
 			}
-			reserveRecordPOMapper.updateByPrimaryKeySelective(rs);
+			reserveRecordPOMapper.updateByPrimaryKeySelective(reserveRecordPO);
 		} else if (statePO == StateEnum.STATE_PASSED.getCode() && state == StateEnum.STATE_CANCELLED.getCode()) {
-			reserveRecordPOMapper.updateByPrimaryKeySelective(rs);
+			reserveRecordPOMapper.updateByPrimaryKeySelective(reserveRecordPO);
 		} else {
 			return Result.buildErrorResult("该状态下不能进行该操作");
 		}
@@ -85,37 +87,24 @@ public class AdminReserveService {
 		page.setSize(pageSize);
 		IPage<ReserveRuleConfigPO> ruleRecords = reserveRuleConfigPOMapper.getRuleRecords(page);
 		List<ReserveRuleConfigPO> records = ruleRecords.getRecords();
-		List<ReserveRuleConfigBO> BO = new ArrayList();
-		List<ReserveRuleDateBO> tms = new ArrayList();
-		Date dt = records.get(0).getRuleDate();
-		Integer i = 0;
+		List<ReserveRuleConfigBO> configList = new ArrayList();
+		List<ReserveRuleDateBO> dateList = new ArrayList();
 		for (int t = 0; t < records.size(); t++) {
 			ReserveRuleConfigPO record = records.get(t);
 			Date date = record.getRuleDate();
-			if (!date.equals(dt)) {
+			ReserveRuleDateBO dateBO = new ReserveRuleDateBO();
+			BeanConvertorUtils.copy(record, dateBO);
+			dateBO.setRuleTime(dateBO.getRuleStartTm() + "-" + dateBO.getRuleEndTm());
+			dateList.add(dateBO);
+			if (t == records.size() - 1 || !date.equals(records.get(t + 1).getRuleDate())) {
 				ReserveRuleConfigBO bo = new ReserveRuleConfigBO();
-				dt = date;
-				bo.setId(++i);
-				bo.setRuleDate(dt);
-				bo.setDateList(tms);
-				BO.add(bo);
-				tms = new ArrayList();
-			}
-			ReserveRuleDateBO tm = new ReserveRuleDateBO();
-			BeanConvertorUtils.copy(record, tm);
-			tm.setRuleTime(tm.getRuleStartTm() + "-" + tm.getRuleEndTm());
-			tms.add(tm);
-			if (t == records.size() - 1) {
-				ReserveRuleConfigBO bo = new ReserveRuleConfigBO();
-				dt = date;
-				bo.setId(++i);
-				bo.setRuleDate(dt);
-				bo.setDateList(tms);
-				BO.add(bo);
-				tms = new ArrayList();
+				bo.setRuleDate(date);
+				bo.setDateList(dateList);
+				configList.add(bo);
+				dateList = new ArrayList();
 			}
 		}
-		return new PageResponse<>(BO, pageNo, ruleRecords.getTotal(), pageSize);
+		return new PageResponse<>(configList, pageNo, ruleRecords.getTotal(), pageSize);
 	}
 
 	public List<ReserveRuleDateBO> itemConfig(Date ruleDate) {
@@ -155,19 +144,30 @@ public class AdminReserveService {
 
 	@Transactional
 	public Result saveConfig(Date ruleDate, List<ReserveRuleAddDTO> listDTO) {
-		List<ReserveRuleConfigPO> poList = BeanConvertorUtils.copyList(listDTO, ReserveRuleConfigPO.class);
-		if (poList.size() > 6) {
+		if (listDTO.size() > 6) {
 			return Result.buildErrorResult("一天最多配置6个时间段");
 		}
-		List<Long> deleteList = reserveRuleConfigPOMapper.getIdsByDate(ruleDate);
 		List<ReserveRuleConfigPO> addList = new ArrayList();
+		List<ReserveRuleConfigPO> updateList = new ArrayList();
+		String date = DateFormatUtils.format(ruleDate, "yyyy-MM-dd");
+
+		for (ReserveRuleAddDTO DTO : listDTO) {
+			ReserveRuleConfigPO ruleConfigPO = new ReserveRuleConfigPO();
+			BeanConvertorUtils.copy(DTO, ruleConfigPO);
+			ruleConfigPO.setRuleDate(ruleDate);
+			if (DTO.getOptId() == OptEnum.ADD_OPT.getIndex()) {
+				addList.add(ruleConfigPO);
+			} else if (DTO.getOptId() == OptEnum.UPDATE_OPT.getIndex()) {
+				updateList.add(ruleConfigPO);
+			}
+		}
+
+		List<ReserveRuleConfigPO> poList = BeanConvertorUtils.copyList(listDTO, ReserveRuleConfigPO.class);
+		List<Long> deleteList = reserveRuleConfigPOMapper.getIdsByDate(ruleDate);
 		for (ReserveRuleConfigPO po : poList) {
 			Long id = po.getReserveRuleConfigId();
 			if (deleteList.contains(id)) {
 				deleteList.remove(id);
-			} else {
-				po.setRuleDate(ruleDate);
-				addList.add(po);
 			}
 		}
 		//批量删除并判断能否删除
@@ -178,7 +178,6 @@ public class AdminReserveService {
 			for (ReserveRecordPO recordPO : reserveRecordPOS) {
 				Map<String, String> map = new HashMap();
 				String[] split = recordPO.getReserveTime().split("-");
-				String date = DateFormatUtils.format(recordPO.getReserveDate(), "yyyy-MM-dd");
 				String startTime = date + split[0];
 				String endTime = date + split[1];
 				map.put("start", CFDateUtils.formatDate(startTime));
@@ -186,7 +185,6 @@ public class AdminReserveService {
 				mapList.add(map);
 			}
 			for (ReserveRuleConfigPO record : recordsByIds) {
-				String date = DateFormatUtils.format(record.getRuleDate(), "yyyy-MM-dd");
 				String startTime = date + " " + record.getRuleStartTm();
 				String endTime = date + " " + record.getRuleEndTm();
 				if (!CFDateUtils.isNormal(startTime, endTime, mapList)) {
@@ -195,20 +193,47 @@ public class AdminReserveService {
 			}
 			reserveRuleConfigPOMapper.deleteList(deleteList);
 		}
+		//批量修改操作
+		if (updateList != null && !updateList.isEmpty()) {
+			ReserveRecordPO reserveRecordPO = new ReserveRecordPO();
+			reserveRecordPO.setReserveDate(ruleDate);
+			reserveRecordPO.setType(TypeEnum.TYPE_PERSONAL.getCode());
+			reserveRecordPO.setState(StateEnum.STATE_CANCELLED.getCode());
+			List<ReserveRecordPO> recordPOS = reserveRecordPOMapper.selectBySelective(reserveRecordPO);
+			List<Map<String, String>> mapList = new ArrayList();
+			for (ReserveRecordPO recordPO : recordPOS) {
+				Map<String, String> map = new HashMap();
+				String[] split = recordPO.getReserveTime().split("-");
+				String startTime = date + split[0];
+				String endTime = date + split[1];
+				map.put("start", CFDateUtils.formatDate(startTime));
+				map.put("end", CFDateUtils.formatDate(endTime));
+				mapList.add(map);
+			}
+			for (ReserveRuleConfigPO updatePO : updateList) {
+				String startTime = date + " " + updatePO.getRuleStartTm();
+				String endTime = date + " " + updatePO.getRuleEndTm();
+				if (!CFDateUtils.isNormal(startTime, endTime, mapList)) {
+					throw new BusinessException("修改配置与预约记录有冲突");
+				}
+			}
+			reserveRuleConfigPOMapper.updateRecords(updateList);
+		}
+
 		//批量新增并判断时间段重合
 		if (addList != null && !addList.isEmpty()) {
-			List<ReserveRuleConfigPO> records = reserveRuleConfigPOMapper.getRuleRecordsByDate(addList.get(0).getRuleDate());
-			List<Map<String, String>> originList = new ArrayList<>();
+			List<ReserveRuleConfigPO> records = reserveRuleConfigPOMapper.getRuleRecordsByDate(ruleDate);
+			List<Map<String, String>> mapList = new ArrayList<>();
 			for (ReserveRuleConfigPO record : records) {
 				Map<String, String> map = new HashMap<>();
-				map.put("start", CFDateUtils.formatDate(DateFormatUtils.format(record.getRuleDate(), "yyyy-MM-dd") + record.getRuleStartTm()));
-				map.put("end", CFDateUtils.formatDate(DateFormatUtils.format(record.getRuleDate(), "yyyy-MM-dd") + record.getRuleEndTm()));
-				originList.add(map);
+				map.put("start", CFDateUtils.formatDate(date + record.getRuleStartTm()));
+				map.put("end", CFDateUtils.formatDate(date + record.getRuleEndTm()));
+				mapList.add(map);
 			}
-			for (ReserveRuleConfigPO po : addList) {
-				String startTime = DateFormatUtils.format(po.getRuleDate(), "yyyy-MM-dd") + " " + po.getRuleStartTm();
-				String endTime = DateFormatUtils.format(po.getRuleDate(), "yyyy-MM-dd") + " " + po.getRuleEndTm();
-				if (!CFDateUtils.isNormal(startTime, endTime, originList)) {
+			for (ReserveRuleConfigPO addPO : addList) {
+				String startTime = date + " " + addPO.getRuleStartTm();
+				String endTime = date + " " + addPO.getRuleEndTm();
+				if (!CFDateUtils.isNormal(startTime, endTime, mapList)) {
 					throw new BusinessException("新增配置时间段有重合");
 				}
 			}

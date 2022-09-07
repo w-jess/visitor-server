@@ -25,7 +25,7 @@ public class ReserveRecordBO {
 
 	private Integer recNumber;
 
-	private Boolean sex;
+	private Integer sex;
 
 	private String idNo;
 
@@ -35,7 +35,7 @@ public class ReserveRecordBO {
 
 	private String recWelcome;
 
-	private Boolean speakNeed;
+	private Integer speakNeed;
 
 	private String department;
 

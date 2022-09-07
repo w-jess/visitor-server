@@ -8,8 +8,6 @@ import java.util.List;
 @Data
 public class ReserveRuleConfigResp {
 
-	private Integer id;
-
 	private Date ruleDate;
 
 	private List<ReserveRuleDateResp> dateList;
