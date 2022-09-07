@@ -70,10 +70,11 @@
     from reserve_record
     where reserve_record_id = #{reserveRecordId,jdbcType=BIGINT}
   </select>
-  <select id="selectALL" resultMap="BaseResultMap">
+  <select id="selectByDate" resultMap="BaseResultMap">
     select
     <include refid="Base_Column_List"/>
     from reserve_record
+    where reserve_date = #{reserveDate,jdbcType=DATE}
   </select>
   <select id="queryTimeByDate" resultMap="BaseResultMap">
     select

@@ -20,6 +20,10 @@ public interface ReserveRuleConfigPOMapper {
 
     List<ReserveRuleConfigPO> getRuleRecordsByDate(@Param("ruleDate") Date ruleDate);
 
+    List<Long> getIdsByDate(@Param("ruleDate") Date ruleDate);
+
     List<ReserveRuleConfigPO> getRuleRecordsByIds(@Param("list") List<Long> list);
+
+    ReserveRuleConfigPO selectByPrimaryKey(@Param("reserveRuleConfigId") Long reserveRuleConfigId);
 
 }

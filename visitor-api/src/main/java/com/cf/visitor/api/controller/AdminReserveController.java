@@ -7,11 +7,13 @@ import com.cf.support.result.Result;
 import com.cf.support.utils.BeanConvertorUtils;
 import com.cf.uip.facade.bo.ReserveRecordBO;
 import com.cf.uip.facade.bo.ReserveRuleConfigBO;
+import com.cf.uip.facade.bo.ReserveRuleDateBO;
 import com.cf.uip.facade.dto.*;
 import com.cf.visitor.api.annotation.AdminOptLogTitle;
 import com.cf.visitor.api.request.*;
 import com.cf.visitor.api.response.ReserveRecordResp;
 import com.cf.visitor.api.response.ReserveRuleConfigResp;
+import com.cf.visitor.api.response.ReserveRuleDateResp;
 import com.cf.visitor.services.service.AdminReserveService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -40,12 +42,12 @@ public class AdminReserveController {
     @AdminOptLogTitle("获取预约记录分页接口")
     @PostMapping(value = "/record")
     @ApiOperation(value = "获取预约记录分页接口", notes = "获取预约记录分页接口")
-    public Result<PageResponse<ReserveRecordResp>> pageRecord(@RequestBody ReserveRecordReq param) {
-        ReserveRecordDTO dto = new ReserveRecordDTO();
-        BeanConvertorUtils.copy(param,dto);
+    public Result<PageResponse<ReserveRecordResp>> pageRecord(@RequestBody ReserveRecReq param) {
+        ReserveRecDTO dto = new ReserveRecDTO();
+        BeanConvertorUtils.copy(param, dto);
         PageResponse<ReserveRecordBO> result = adminReserveService.pageRecord(dto);
-        List<ReserveRecordResp> reserveRecordResps = BeanConvertorUtils.copyList(result.getList(), ReserveRecordResp.class);
-        return Result.buildSuccessResult(new PageResponse(reserveRecordResps,result.getPageNo(),result.getTotal(),result.getPageSize()));
+        List<ReserveRecordResp> reserveRecordResp = BeanConvertorUtils.copyList(result.getList(), ReserveRecordResp.class);
+        return Result.buildSuccessResult(new PageResponse(reserveRecordResp, result.getPageNo(), result.getTotal(), result.getPageSize()));
     }
 
     @AdminOptLogTitle("获取预约记录详情接口")
@@ -71,25 +73,35 @@ public class AdminReserveController {
     @PostMapping(value = "/config/page")
     @ApiOperation(value = "获取配置记录分页接口", notes = "获取配置记录分页接口")
     public Result<PageResponse<ReserveRuleConfigResp>> pageConfig(@RequestBody PageRequest param) {
-        PageResponse<ReserveRuleConfigBO> result = adminReserveService.pageConfig(param.getPageNo(),param.getPageSize());
-        List<ReserveRuleConfigResp> reserveRuleConfigResps = BeanConvertorUtils.copyList(result.getList(),ReserveRuleConfigResp.class);
-        return Result.buildSuccessResult(new PageResponse(reserveRuleConfigResps,result.getPageNo(),result.getTotal(),result.getPageSize()));
+        PageResponse<ReserveRuleConfigBO> result = adminReserveService.pageConfig(param.getPageNo(), param.getPageSize());
+        List<ReserveRuleConfigResp> reserveRuleConfigResp = BeanConvertorUtils.copyList(result.getList(), ReserveRuleConfigResp.class);
+        return Result.buildSuccessResult(new PageResponse(reserveRuleConfigResp, result.getPageNo(), result.getTotal(), result.getPageSize()));
     }
 
     @AdminOptLogTitle(" 获取配置记录明细接口")
     @PostMapping(value = "/config/item")
     @ApiOperation(value = " 获取配置记录明细接口", notes = " 获取配置记录明细接口")
-    public Result<List<ReserveRuleConfigResp>> itemConfig(@RequestBody Date ruleDate) {
-        List<ReserveRuleConfigBO> result = adminReserveService.itemConfig(ruleDate);
-        List<ReserveRuleConfigResp> reserveRuleConfigResps = BeanConvertorUtils.copyList(result, ReserveRuleConfigResp.class);
-        return Result.buildSuccessResult(reserveRuleConfigResps);
+    public Result<List<ReserveRuleDateResp>> itemConfig(@RequestBody(required = false) Date ruleDate) {
+        if (ruleDate == null) {
+            return Result.buildErrorResult("请选择日期后进行查询");
+        }
+        List<ReserveRuleDateBO> result = adminReserveService.itemConfig(ruleDate);
+        List<ReserveRuleDateResp> ReserveRuleDateResp = BeanConvertorUtils.copyList(result, ReserveRuleDateResp.class);
+        return Result.buildSuccessResult(ReserveRuleDateResp);
+    }
+
+    @AdminOptLogTitle("删除配置确认接口")
+    @PostMapping(value = "/config/check")
+    @ApiOperation(value = "删除配置确认接口", notes = "删除配置确认接口")
+    public Result checkConfig(@RequestBody Long reserveRuleConfigId) {
+        return adminReserveService.checkConfig(reserveRuleConfigId);
     }
 
     @AdminOptLogTitle("保存配置接口")
     @PostMapping(value = "/config/save")
     @ApiOperation(value = "保存配置接口", notes = "保存配置接口")
     public Result saveConfig(@RequestBody ReserveRuleSaveReq param) {
-        List<ReserveRuleAddDTO> addDTOS = BeanConvertorUtils.copyList(param.getAddList(), ReserveRuleAddDTO.class);
-        return adminReserveService.saveConfig(addDTOS, param.getDeleteList());
+        List<ReserveRuleAddDTO> listDTO = BeanConvertorUtils.copyList(param.getSaveList(), ReserveRuleAddDTO.class);
+        return adminReserveService.saveConfig(param.getRuleDate(), listDTO);
     }
 }

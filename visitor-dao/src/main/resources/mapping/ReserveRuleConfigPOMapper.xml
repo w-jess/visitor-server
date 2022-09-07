@@ -33,7 +33,7 @@
     where reserve_rule_config_id = #{item}
     </foreach>
   </delete>
-  <select id="countByDate" resultType="java.lang.Integer">
+	<select id="countByDate" resultType="java.lang.Integer">
     select count(*)
     from reserve_rule_config
     where rule_date = #{ruleDate,jdbcType=DATE}
@@ -42,7 +42,20 @@
 		select
 		<include refid="Base_Column_List"/>
 		from reserve_rule_config
-		where rule_date = #{ruleDate,jdbcType=DATE}
+		<where>
+			<if test="ruleDate != null">
+				and rule_date = #{ruleDate,jdbcType=DATE}
+			</if>
+		</where>
+	</select>
+	<select id="getIdsByDate" resultType="java.lang.Long">
+		select reserve_rule_config_id
+		from reserve_rule_config
+		<where>
+			<if test="ruleDate != null">
+				and rule_date = #{ruleDate,jdbcType=DATE}
+			</if>
+		</where>
 	</select>
 	<select id="getRuleRecordsByIds" parameterType="java.util.List" resultMap="BaseResultMap">
 		<foreach collection="list" item="item" separator=";" index="index">
@@ -51,5 +64,11 @@
 			from reserve_rule_config
 			where reserve_rule_config_id = #{item}
 		</foreach>
+	</select>
+	<select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+		select
+		<include refid="Base_Column_List"/>
+		from reserve_rule_config
+		where reserve_rule_config_id = #{reserveRuleConfigId}
 	</select>
 </mapper>

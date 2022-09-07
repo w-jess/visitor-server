@@ -3,16 +3,15 @@ package com.cf.uip.facade.bo;
 import lombok.Data;
 
 import java.util.Date;
+import java.util.List;
 
 @Data
 public class ReserveRuleConfigBO {
 
-	private Long reserveRuleConfigId;
+	private Integer id;
 
 	private Date ruleDate;
 
-	private String ruleTime;
-
-	private Integer ruleNumber;
+	private List<ReserveRuleDateBO> dateList;
 
 }
