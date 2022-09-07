@@ -75,4 +75,179 @@
     <include refid="Base_Column_List"/>
     from reserve_record
   </select>
+  <select id="queryTimeByDate" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from reserve_record
+    <where>
+      <if test="reserveTime!=null">
+        reserve_date= #{reserveDate}
+      </if>
+    </where>
+  </select>
+
+  <select id="getCurrentUserDate" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from reserve_record
+    <where>
+      <if test="item.userId!=null">
+        user_id = #{item.userId}
+      </if>
+    </where>
+    order by reserve_date desc
+  </select>
+
+  <update id="updateStateByReserveRecordId">
+    update reserve_record
+    <set>
+      state=#{state}
+    </set>
+    where reserve_record_id =#{reserveRecordId}
+  </update>
+
+  <select id="queryCurrentStateByReserveRecordId" resultType="com.cf.visitor.dao.po.ReserveRecordPO">
+    select
+    <include refid="Base_Column_List"/>
+    from reserve_record
+    where reserve_record_id =#{reserveRecordId}
+  </select>
+
+  <insert id="insert">
+    insert into reserve_record
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="reserveRecordId!=null">
+        reserve_record_id,
+      </if>
+      <if test="userId">
+        user_id,
+      </if>
+      <if test="reserveDate!=null">
+        reserve_date,
+      </if>
+      <if test="reserveTime">
+        reserve_time,
+      </if>
+      <if test="type!=null">
+        `type`,
+      </if>
+      <if test="name">
+        `name`,
+      </if>
+      <if test="tel!=null">
+        tel,
+      </if>
+      <if test="recNumber">
+        rec_number,
+      </if>
+
+      <if test="sex!=null">
+        sex,
+      </if>
+      <if test="idNo">
+        id_no,
+      </if>
+      <if test="recDesc!=null">
+        rec_desc,
+      </if>
+      <if test="recBusiness">
+        rec_business,
+      </if>
+      <if test="recWelcome!=null">
+        `rec_welcome`,
+      </if>
+      <if test="speakNeed">
+        speak_need,
+      </if>
+      <if test="department!=null">
+        department,
+      </if>
+      <if test="depName">
+        dep_name,
+      </if>
+      <if test="depTel!=null">
+        `dep_tel`,
+      </if>
+      <if test="specialReq">
+        special_req,
+      </if>
+      <if test="state!=null">
+        state,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="reserveRecordId!=null">
+        #{reserveRecordId},
+      </if>
+      <if test="userId">
+        #{userId},
+      </if>
+      <if test="reserveDate!=null">
+        #{reserveDate},
+      </if>
+      <if test="reserveTime">
+        #{reserveTime},
+      </if>
+      <if test="type!=null">
+        #{type},
+      </if>
+      <if test="name">
+        #{name},
+      </if>
+      <if test="tel!=null">
+        #{tel},
+      </if>
+      <if test="recNumber">
+        #{recNumber},
+      </if>
+
+      <if test="sex!=null">
+        #{sex},
+      </if>
+      <if test="idNo">
+        #{idNo},
+      </if>
+      <if test="recDesc!=null">
+        #{recDesc},
+      </if>
+      <if test="recBusiness">
+        #{recBusiness},
+      </if>
+      <if test="recWelcome!=null">
+        #{recWelcome},
+      </if>
+      <if test="speakNeed">
+        #{speakNeed},
+      </if>
+      <if test="department!=null">
+        #{department},
+      </if>
+      <if test="depName">
+        #{depName},
+      </if>
+      <if test="depTel!=null">
+        #{depTel},
+      </if>
+      <if test="specialReq">
+        #{specialReq},
+      </if>
+      <if test="state!=null">
+        #{state},
+      </if>
+    </trim>
+  </insert>
+
+  <select id="queryDataByDateAndUser" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from reserve_record
+    <where>
+      <if test="userId!=null">
+        and user_id =#{userId}
+      </if>
+      <if test="reserveDate!=null">
+        and reserve_date=#{reserveDate}
+      </if>
+    </where>
+  </select>
 </mapper>

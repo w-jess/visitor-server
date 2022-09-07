@@ -12,7 +12,7 @@ import com.cf.uip.facade.dto.ReserveRecordDTO;
 import com.cf.uip.facade.enums.BizResultCodeEnum;
 import com.cf.uip.facade.enums.StateEnum;
 import com.cf.visitor.dao.mapper.ReserveEvaluateMapper;
-import com.cf.visitor.dao.mapper.ReserveRecordMapper;
+import com.cf.visitor.dao.mapper.ReserveRecordPOMapper;
 import com.cf.visitor.dao.mapper.ReserveRuleMapper;
 import com.cf.visitor.dao.po.ReserveEvaluatePO;
 import com.cf.visitor.dao.po.ReserveRecordPO;
@@ -34,7 +34,7 @@ public class ReserveRecordService {
     private ReserveRuleMapper reserveRuleMapper;
 
     @Resource
-    private ReserveRecordMapper reserveRecordMapper;
+    private ReserveRecordPOMapper reserveRecordMapper;
 
     @Resource
     private ReserveEvaluateMapper reserveEvaluateMapper;
