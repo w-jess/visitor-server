@@ -101,11 +101,7 @@ public class ReserveController {
         param.setUserId(getUser().getUserId());
         ReserveRecordDTO reserveRecordDTO = new ReserveRecordDTO();
         BeanConvertorUtils.copy(param, reserveRecordDTO);
-        ResultCode resultCode = reserveRecordService.saveToReserveRecord(reserveRecordDTO);
-        if (resultCode != null) {
-            return Result.buildResult(resultCode);
-        }
-        return Result.buildSuccessResult();
+        return reserveRecordService.saveToReserveRecord(reserveRecordDTO);
     }
 
     @PostMapping(value = "/select/date")

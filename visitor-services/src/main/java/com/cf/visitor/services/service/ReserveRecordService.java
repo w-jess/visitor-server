@@ -5,7 +5,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cf.support.exception.BusinessException;
 import com.cf.support.result.PageResponse;
 import com.cf.support.result.Result;
-import com.cf.support.result.ResultCode;
 import com.cf.support.utils.BeanConvertorUtils;
 import com.cf.uip.facade.bo.ReserveRecordBO;
 import com.cf.uip.facade.dto.ReserveEvaluateDTO;
@@ -40,7 +39,7 @@ public class ReserveRecordService {
     @Resource
     private ReserveEvaluateMapper reserveEvaluateMapper;
 
-    public ResultCode saveToReserveRecord(ReserveRecordDTO param) {
+    public Result saveToReserveRecord(ReserveRecordDTO param) {
         /**
          * 如果是个人就在service层进行时间的再判断，调可选时间接口, 如果可以再插入数据库
          * 如果是团体，不用判断时间
@@ -54,7 +53,7 @@ public class ReserveRecordService {
                 }
             }
             if (!flag) {
-                return BizResultCodeEnum.NO_LEFT_NUMBER_CHOICE;
+                return Result.buildResult(BizResultCodeEnum.NO_LEFT_NUMBER_CHOICE);
             }
             /**
              * 如果是个人的话自动通过，
@@ -69,10 +68,10 @@ public class ReserveRecordService {
          */
         ReserveRecordPO rp = reserveRecordMapper.queryDataByDateAndUser(reserveRecordPO);
         if (rp != null) {
-            return BizResultCodeEnum.ALREADY_RESERVED;
+            return Result.buildResult(BizResultCodeEnum.ALREADY_RESERVED);
         }
         reserveRecordMapper.insert(reserveRecordPO);
-        return null;
+        return Result.buildSuccessResult();
     }
 
 
@@ -214,7 +213,7 @@ public class ReserveRecordService {
      */
     public Result arrive(Long reserveRecordId) {
         if (reserveRecordId == 0) {
-            return Result.buildResult(BizResultCodeEnum.ID_CANNOT_BE_NULL);
+            return Result.buildErrorResult("id不能为空");
         }
         /**
          * 查询当前state状态是否是已通过
@@ -245,7 +244,7 @@ public class ReserveRecordService {
          */
         ReserveRecordPO reserveRecord = reserveRecordMapper.queryCurrentStateByReserveRecordId(reserveRecordId);
         if (reserveRecord.getState() != StateEnum.STATE_PASSED.getCode()) {
-            return Result.buildErrorResult("取消失败");
+            return Result.buildErrorResult("当前状态未通过审核，取消失败");
         }
         /**
          * 预约时间之前才能取消
@@ -253,7 +252,7 @@ public class ReserveRecordService {
         String formatDate = DateFormatUtils.format(reserveRecord.getReserveDate(), "yyyy-MM-dd");
         String[] times = reserveRecord.getReserveTime().split("-");
         if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") != 1) {
-            return Result.buildErrorResult("当前无法取消");
+            return Result.buildResult(BizResultCodeEnum.CANNOT_CANCEL_BEFORE_REVERSED_TIME);
         }
         /**
          * 更新预约记录表的State字段为4，已取消
@@ -271,44 +270,42 @@ public class ReserveRecordService {
     @Transactional(rollbackFor = Exception.class)
     public Result evaluate(ReserveEvaluateDTO reserveEvaluateDTO) throws BusinessException {
         if (reserveEvaluateDTO.getReserveRecordId() == 0) {
-            return Result.buildResult(BizResultCodeEnum.ID_CANNOT_BE_NULL);
+            return Result.buildErrorResult("id不能为空");
         }
-        try {
-            ReserveEvaluatePO reserveEvaluatePO = new ReserveEvaluatePO();
-            BeanConvertorUtils.copy(reserveEvaluateDTO, reserveEvaluatePO);
-            /**
-             * 判断当前状态是不是评价
-             */
-            Long reserveRecordId = reserveEvaluatePO.getReserveRecordId();
-            ReserveRecordPO reserveRecordPO = new ReserveRecordPO();
-            reserveRecordPO.setReserveRecordId(reserveRecordId);
-            ReserveRecordPO currentReserveRecord = reserveRecordMapper.queryCurrentStateByReserveRecordId(reserveRecordId);
-            // 如果记录为空那就是恶意调接口，
-            if (currentReserveRecord == null) {
-                throw new BusinessException("评价失败");
-            }
-            /**
-             * 判断当前时间是否在预约时间之后, 不是就抛异常
-             */
-            String formatDate = DateFormatUtils.format(currentReserveRecord.getReserveDate(), "yyyy-MM-dd");
-            String[] times = currentReserveRecord.getReserveTime().split("-");
-            if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") != 2) {
-                throw new BusinessException("当前无法评价");
-            }
-            /**
-             * 先判断是否已评价, 再插入数据库
-             */
-            if (reserveEvaluateMapper.queryEvaluateByReserveEvaluate(reserveRecordId) != null) {
-                throw new BusinessException("您已评价");
-            }
-            reserveEvaluateMapper.insert(reserveEvaluatePO);
-            /**
-             * 然后更新记录表中state字段
-             */
-            reserveRecordMapper.updateStateByReserveRecordId(reserveRecordId, StateEnum.STATE_EVALUATED.getCode());
-        } catch (Exception e) {
-            throw new BusinessException("评价错误");
+        ReserveEvaluatePO reserveEvaluatePO = new ReserveEvaluatePO();
+        BeanConvertorUtils.copy(reserveEvaluateDTO, reserveEvaluatePO);
+        /**
+         * 判断当前状态是不是评价
+         */
+        Long reserveRecordId = reserveEvaluatePO.getReserveRecordId();
+        ReserveRecordPO reserveRecordPO = new ReserveRecordPO();
+        reserveRecordPO.setReserveRecordId(reserveRecordId);
+        ReserveRecordPO currentReserveRecord = reserveRecordMapper.queryCurrentStateByReserveRecordId(reserveRecordId);
+        /**
+         * 如果记录为空那就是恶意调接口，
+         */
+        if (currentReserveRecord == null) {
+            throw new BusinessException("当前无待评价的记录，评价失败");
         }
+        /**
+         * 判断当前时间是否在预约时间之后, 不是就抛异常
+         */
+        String formatDate = DateFormatUtils.format(currentReserveRecord.getReserveDate(), "yyyy-MM-dd");
+        String[] times = currentReserveRecord.getReserveTime().split("-");
+        if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") != 2) {
+            throw new BusinessException(BizResultCodeEnum.CANNOT_EVALUATE_BEFORE_REVERSED_TIME.getMsg());
+        }
+        /**
+         * 先判断是否已评价, 再插入数据库
+         */
+        if (reserveEvaluateMapper.queryEvaluateByReserveEvaluate(reserveRecordId) != null) {
+            throw new BusinessException(BizResultCodeEnum.EVALUATED_ALREADY.getMsg());
+        }
+        reserveEvaluateMapper.insert(reserveEvaluatePO);
+        /**
+         * 然后更新记录表中state字段
+         */
+        reserveRecordMapper.updateStateByReserveRecordId(reserveRecordId, StateEnum.STATE_EVALUATED.getCode());
         return Result.buildSuccessResult();
     }
 }
