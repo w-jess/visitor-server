@@ -24,7 +24,7 @@ public interface ReserveRecordPOMapper {
     IPage<ReserveRecordPO> getCurrentUserDate(Page<?> page, @Param("item") ReserveRecordPO userId);
 
     // 更新state状态,reserveRecordId是记录id, state是状态(1:未审核,2:已通过,3:已拒绝,4:已取消,5:已到达,6:已评价,7.取消,8,评价)
-    Integer updateStateByReserveRecordId(Long reserveRecordId, Integer state);
+    Integer updateStateByReserveRecordId(@Param("reserveRecordId") Long reserveRecordId, @Param("state") Integer state);
 
     // 查询state状态
     ReserveRecordPO queryCurrentStateByReserveRecordId(Long reserveRecordId);
