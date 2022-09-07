@@ -35,8 +35,8 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 public class DingFacadeClient {
 
-
-    private static final String DING_TALK_RESERVE_URL = "https://oapi.dingtalk.com/robot/send?access_token=95a6df55dc20419932444632d58708b211cedfc7c6e859956cd2501c683ce0d0";
+    //生产环境访问钉钉push消息群
+    private static final String DING_TALK_RESERVE_URL = "https://oapi.dingtalk.com/robot/send?access_token=93016b57d6270022b1151318aca00323653b99fd004591e61c0af8b252980503";
 
     private static ThreadPoolExecutor executorService = new ThreadPoolExecutor(1, 1,
             1L, TimeUnit.MINUTES,

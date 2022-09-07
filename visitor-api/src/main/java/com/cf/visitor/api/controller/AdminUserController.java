@@ -38,9 +38,6 @@ public class AdminUserController {
         return adminAuthenticationServer.getCurrentUser();
     }
 
-
-
-
     /**
      * 登录
      *
@@ -65,7 +62,7 @@ public class AdminUserController {
     @AdminUserAuthentication
     @PostMapping(value = "/logout")
     @ApiOperation(value = "退出登录", notes = "退出登录")
-    public Result<String> logout() {
+    public Result logout() {
         return adminUserFacade.logout(getAdmin().getAdminId());
     }
 

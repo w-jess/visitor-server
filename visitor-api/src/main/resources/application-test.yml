@@ -49,3 +49,15 @@ dingtalk:
   keyWord: visitor
   url: https://oapi.dingtalk.com/robot/send?access_token=764b2ead9c756ac34bd8e133f4e4344c8b784957aa6ffe6552dd92d676d73b5f
 
+
+sms:
+  account: 181305
+  password: cfdl!@123456
+  extno: 10690746
+
+dingCalendar:
+  userId: C4iSq4Q5H6XbWO9WnHGPrngiEiE #陈佳佳
+#  userId: iPHPekNiPTr07WO9WnHGPrngiEiE #魏慧
+#  userId: B61PF8laSYDkhl1lFvfEjgiEiE #李鹏云
+#  userId: qQ22qVIP6SdCrSr1QYcii1wiEiE #吴鸿萱
+#  userId: VYSQuRSfsrDWO9WnHGPrngiEiE #彭艳
