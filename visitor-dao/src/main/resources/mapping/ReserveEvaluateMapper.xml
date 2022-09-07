@@ -28,7 +28,7 @@
             <if test="evaluateRank != null">
                 evaluate_rank,
             </if>
-            <if test="evaluateDesc != null">
+            <if test="evaluateDesc != null and evaluateDesc!=''">
                 evaluate_desc,
             </if>
         </trim>
@@ -45,7 +45,7 @@
             <if test="evaluateRank != null">
                 #{evaluateRank},
             </if>
-            <if test="evaluateDesc != null">
+            <if test="evaluateDesc != null and evaluateDesc!=''">
                 #{evaluateDesc},
             </if>
         </trim>

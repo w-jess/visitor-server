@@ -126,50 +126,50 @@
       <if test="reserveDate!=null">
         reserve_date,
       </if>
-      <if test="reserveTime">
+      <if test="reserveTime!=null and reserveTime!=''">
         reserve_time,
       </if>
       <if test="type!=null">
         `type`,
       </if>
-      <if test="name">
+      <if test="name!=null and name!=''">
         `name`,
       </if>
-      <if test="tel!=null">
+      <if test="tel!=null and tel!=''">
         tel,
       </if>
-      <if test="recNumber">
+      <if test="recNumber!=null and recNumber!=''">
         rec_number,
       </if>
 
       <if test="sex!=null">
         sex,
       </if>
-      <if test="idNo">
+      <if test="idNo!=null and idNo!=''">
         id_no,
       </if>
-      <if test="recDesc!=null">
+      <if test="recDesc!=null and recDesc!=''">
         rec_desc,
       </if>
-      <if test="recBusiness">
+      <if test="recBusiness!=null and recBusiness!=''">
         rec_business,
       </if>
-      <if test="recWelcome!=null">
+      <if test="recWelcome!=null and recWelcome!=''">
         `rec_welcome`,
       </if>
       <if test="speakNeed">
         speak_need,
       </if>
-      <if test="department!=null">
+      <if test="department!=null and department!=''">
         department,
       </if>
-      <if test="depName">
+      <if test="depName!=null and depName!=''">
         dep_name,
       </if>
-      <if test="depTel!=null">
+      <if test="depTel!=null and depTel!=''">
         `dep_tel`,
       </if>
-      <if test="specialReq">
+      <if test="specialReq!=null and specialReq!=''">
         special_req,
       </if>
       <if test="state!=null">
@@ -180,56 +180,56 @@
       <if test="reserveRecordId!=null">
         #{reserveRecordId},
       </if>
-      <if test="userId">
+      <if test="userId!=null">
         #{userId},
       </if>
       <if test="reserveDate!=null">
         #{reserveDate},
       </if>
-      <if test="reserveTime">
+      <if test="reserveTime!=null">
         #{reserveTime},
       </if>
       <if test="type!=null">
         #{type},
       </if>
-      <if test="name">
+      <if test="name!=null and name!=''">
         #{name},
       </if>
-      <if test="tel!=null">
+      <if test="tel!=null and tel!=''">
         #{tel},
       </if>
-      <if test="recNumber">
+      <if test="recNumber!=null">
         #{recNumber},
       </if>
 
       <if test="sex!=null">
         #{sex},
       </if>
-      <if test="idNo">
+      <if test="idNo!=null and id_No!=''">
         #{idNo},
       </if>
-      <if test="recDesc!=null">
+      <if test="recDesc!=null and recDesc!=''">
         #{recDesc},
       </if>
-      <if test="recBusiness">
+      <if test="recBusiness!=null and recBusiness!=''">
         #{recBusiness},
       </if>
-      <if test="recWelcome!=null">
+      <if test="recWelcome!=null and recWelcome!=''">
         #{recWelcome},
       </if>
       <if test="speakNeed">
         #{speakNeed},
       </if>
-      <if test="department!=null">
+      <if test="department!=null and department!=''">
         #{department},
       </if>
-      <if test="depName">
+      <if test="depName!=null and depName!=''">
         #{depName},
       </if>
-      <if test="depTel!=null">
+      <if test="depTel!=null and depTel!=''">
         #{depTel},
       </if>
-      <if test="specialReq">
+      <if test="specialReq!=null and specialReq!=''">
         #{specialReq},
       </if>
       <if test="state!=null">
