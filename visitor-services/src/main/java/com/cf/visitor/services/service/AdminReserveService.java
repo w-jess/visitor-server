@@ -12,6 +12,7 @@ import com.cf.uip.facade.bo.ReserveRuleDateBO;
 import com.cf.uip.facade.dto.*;
 import com.cf.uip.facade.enums.OptEnum;
 import com.cf.uip.facade.enums.StateEnum;
+import com.cf.uip.facade.enums.OptTipsEnum;
 import com.cf.uip.facade.enums.TypeEnum;
 import com.cf.visitor.dao.mapper.ReserveRecordPOMapper;
 import com.cf.visitor.dao.mapper.ReserveRuleConfigPOMapper;
@@ -64,19 +65,30 @@ public class AdminReserveService {
 		Long id = reserveRecordPO.getReserveRecordId();
 		ReserveRecordPO recordPO = reserveRecordPOMapper.selectByPrimaryKey(id);
 		if (recordPO == null) {
-			return Result.buildErrorResult("该条记录不存在");
+			return Result.buildErrorResult(OptTipsEnum.NO_EXISTENT.getMsg());
 		}
 		Integer statePO = recordPO.getState();
 		Integer state = reserveRecordPO.getState();
-		if (statePO == StateEnum.STATE_UNREVIEWED.getCode() && (state == StateEnum.STATE_PASSED.getCode() || state == StateEnum.STATE_REJECTED.getCode())) {
-			if (state == StateEnum.STATE_REJECTED.getCode() && (reserveRecordPO.getReason() == null || reserveRecordPO.getReason().isEmpty())) {
-				return Result.buildErrorResult("拒绝原因不能为空");
+		if (statePO == StateEnum.STATE_UNREVIEWED.getCode()) {
+			if (state == StateEnum.STATE_PASSED.getCode()) {
+				reserveRecordPOMapper.updateByPrimaryKeySelective(reserveRecordPO);
+			} else if (state == StateEnum.STATE_REJECTED.getCode()) {
+				if (reserveRecordPO.getReason() == null || reserveRecordPO.getReason().isEmpty()) {
+					return Result.buildErrorResult(OptTipsEnum.NO_REASON.getMsg());
+				} else {
+					reserveRecordPOMapper.updateByPrimaryKeySelective(reserveRecordPO);
+				}
+			} else {
+				return Result.buildErrorResult(OptTipsEnum.UNREVIEWED_TIPS.getMsg());
 			}
-			reserveRecordPOMapper.updateByPrimaryKeySelective(reserveRecordPO);
-		} else if (statePO == StateEnum.STATE_PASSED.getCode() && state == StateEnum.STATE_CANCELLED.getCode()) {
-			reserveRecordPOMapper.updateByPrimaryKeySelective(reserveRecordPO);
+		} else if (statePO == StateEnum.STATE_PASSED.getCode()) {
+			if (state == StateEnum.STATE_CANCELLED.getCode()) {
+				reserveRecordPOMapper.updateByPrimaryKeySelective(reserveRecordPO);
+			} else {
+				return Result.buildErrorResult(OptTipsEnum.PASSED_TIPS.getMsg());
+			}
 		} else {
-			return Result.buildErrorResult("该状态下不能进行该操作");
+			return Result.buildErrorResult(OptTipsEnum.ELSE_TIPS.getMsg());
 		}
 		return Result.buildSuccessResult();
 	}
