@@ -6,7 +6,10 @@ import com.cf.support.exception.BusinessException;
 import com.cf.support.result.PageResponse;
 import com.cf.support.result.Result;
 import com.cf.support.utils.BeanConvertorUtils;
+import com.cf.support.utils.SmsUtil;
 import com.cf.uip.facade.bo.ReserveRecordBO;
+import com.cf.uip.facade.bo.ReserveValidDateBO;
+import com.cf.uip.facade.bo.ReserveValidTimeBO;
 import com.cf.uip.facade.dto.ReserveEvaluateDTO;
 import com.cf.uip.facade.dto.ReserveRecordDTO;
 import com.cf.uip.facade.enums.BizResultCodeEnum;
@@ -21,7 +24,10 @@ import com.cf.visitor.dao.po.ReserveRulePO;
 import com.cf.visitor.services.integration.DingFacadeClient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.time.DateFormatUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,6 +47,9 @@ public class ReserveRecordService {
     @Resource
     private ReserveEvaluateMapper reserveEvaluateMapper;
 
+    @Autowired
+    private Environment env;
+
     public Result saveToReserveRecord(ReserveRecordDTO param) {
         /**
          * 如果是个人就在service层进行时间的再判断，调可选时间接口, 如果可以再插入数据库
@@ -48,9 +57,9 @@ public class ReserveRecordService {
          */
         if (param.getType() == StateEnum.STATE_UNREVIEWED.getCode()) {
             Boolean flag = false;
-            List<String> validateTimes = getValidateTime(param.getReserveDate());
-            for (String validateTime : validateTimes) {
-                if (validateTime.equals(param.getReserveTime())) {
+            List<ReserveValidTimeBO> validateTimes = getValidateTime(param.getReserveDate());
+            for (ReserveValidTimeBO validateTimeMap : validateTimes) {
+                if (validateTimeMap.getText().equals(param.getReserveTime())) {
                     flag = true;
                 }
             }
@@ -61,8 +70,6 @@ public class ReserveRecordService {
              * 如果是个人的话自动通过，
              * TODO: 钉钉通知管理员，短信通知访客
              */
-            DingFacadeClient.reservePush("【CFMOTO机车文化展厅】您好！您已预约成功，点击小程序了解详情。请按预约时间准时前往，CFMOTO期待您的到来！温馨提示：如不能按时到达请提前取消预约");
-
             param.setState(StateEnum.STATE_PASSED.getCode());
         }
         ReserveRecordPO reserveRecordPO = new ReserveRecordPO();
@@ -75,6 +82,28 @@ public class ReserveRecordService {
             return Result.buildResult(BizResultCodeEnum.ALREADY_RESERVED);
         }
         reserveRecordMapper.insert(reserveRecordPO);
+        String phone = param.getTel() == null ? param.getDepTel() : param.getTel();
+        if (param.getType() == 1) {
+            /**
+             * 如果个人预约，自动通过申请，并发送短信
+             */
+            SmsUtil.sendSms(env.getProperty("sms.extno"), env.getProperty("sms.account"), env.getProperty("sms.password"), phone, "【CFMOTO机车文化展厅】您好！您已预约成功，点击小程序了解详情。请按预约时间准时前往，CFMOTO期待您的到来！温馨提示：如不能按时到达请提前取消预约");
+        }
+        String dateFormat = DateFormatUtils.format(param.getReserveDate(), "yyyy-MM-dd");
+        String name = StringUtils.isBlank(param.getName()) ? param.getDepName() : param.getName();
+        String timeStr;
+        try {
+            timeStr = DateFormatUtils.format(DateUtils.parseDate(dateFormat + " " + param.getReserveTime().split("-")[0], "yyyy-MM-dd HH:mm"), "MM月dd日 HH时mm分");
+        } catch (ParseException e) {
+            log.error("parse date error:{}", e);
+            return Result.buildErrorResult();
+        }
+        String msg = String.format("【CFMOTO机车文化展厅】预约通知 \n" +
+                "您有新的预约申请，请点击查看%s提交申请，\n" +
+                "预约时间%s，\n" +
+                "来访单位：%s,\n" +
+                "联系电话：%s, \n", name, timeStr, name, phone);
+        DingFacadeClient.reservePush(msg);
         return Result.buildSuccessResult();
     }
 
@@ -84,23 +113,32 @@ public class ReserveRecordService {
      *
      * @return
      */
-    public Set<Date> getValidDate() {
+    public List<ReserveValidDateBO> getValidDate() {
         List<ReserveRulePO> reserveRulePOS = reserveRuleMapper.queryAllDate();
-        HashSet<Date> dates = new HashSet<>();
+        ArrayList<ReserveValidDateBO> dates = new ArrayList<>();
+        LinkedHashSet<Date> sets = new LinkedHashSet<>();
+
         for (ReserveRulePO reserveRulePO : reserveRulePOS) {
+            sets.add(reserveRulePO.getRuleDate());
+        }
+        for (Date ruleDate : sets) {
+            ReserveValidDateBO reserveValidDateBO = new ReserveValidDateBO();
             /**
              * 在获取日期的时候就对可选时间进行判断，如果返回为空，那么就不进行返回
              */
-            Date ruleDate = reserveRulePO.getRuleDate();
-            if (getValidateTime(ruleDate).isEmpty()) {
+            List<ReserveValidTimeBO> validateTimeList = getValidateTime(ruleDate);
+            if (validateTimeList.isEmpty()) {
                 continue;
             }
-            dates.add(ruleDate);
+            reserveValidDateBO.setReserveDate(ruleDate);
+            reserveValidDateBO.setDateStr(DateFormatUtils.format(ruleDate, "yyyy-MM-dd"));
+            reserveValidDateBO.setChildren(validateTimeList);
+            dates.add(reserveValidDateBO);
         }
         return dates;
     }
 
-    public List<String> getValidateTime(Date reserveDate) {
+    public List<ReserveValidTimeBO> getValidateTime(Date reserveDate) {
         List<ReserveRulePO> reserveRulePOS = reserveRuleMapper.queryTimeByDate(reserveDate);
         List<ReserveRecordPO> reserveRecordPOS = reserveRecordMapper.queryTimeByDate(reserveDate);
         HashMap<String, Integer> map = new HashMap<>();
@@ -108,7 +146,7 @@ public class ReserveRecordService {
             String reserveTime = DateFormatUtils.format(reserveRecordPO.getReserveDate(), "yyyy-MM-dd") + " " + reserveRecordPO.getReserveTime();
             map.put(reserveTime, reserveRecordPO.getRecNumber());
         }
-        ArrayList<String> timeArr = new ArrayList<>();
+        ArrayList<ReserveValidTimeBO> timeArr = new ArrayList<>();
         for (ReserveRulePO reserveRulePO : reserveRulePOS) {
             Integer num = 0;
             /**
@@ -129,8 +167,12 @@ public class ReserveRecordService {
             }
             // 团体人数和时间都没有限制,个人的时候，人数小于配置人数就可以，等于的时候就不返回了
             if (num < reserveRulePO.getRuleNumber()) {
-                timeArr.add(ruleTime);
+                ReserveValidTimeBO reserveValidTimeBO = new ReserveValidTimeBO();
+                reserveValidTimeBO.setText(ruleTime);
+                reserveValidTimeBO.setValue(DateFormatUtils.format(reserveDate, "yyyy-MM-dd") + " " + ruleTime);
+                timeArr.add(reserveValidTimeBO);
             }
+
         }
         return timeArr;
     }
@@ -151,7 +193,6 @@ public class ReserveRecordService {
         IPage<ReserveRecordPO> currentUserDate = reserveRecordMapper.getCurrentUserDate(page, reserveRecordPO);
         List<ReserveRecordPO> records = currentUserDate.getRecords();
         List<ReserveRecordBO> reserveRecordBOS = BeanConvertorUtils.copyList(records, ReserveRecordBO.class);
-
         for (ReserveRecordBO record : reserveRecordBOS) {
             Date reserveDate = record.getReserveDate();
             String[] times = record.getReserveTime().split("-");
@@ -234,6 +275,9 @@ public class ReserveRecordService {
          * 选取当前用户，将预约记录表中state状态置为5，recordId= recordId
          */
         reserveRecordMapper.updateStateByReserveRecordId(reserveRecordId, StateEnum.STATE_ARRIVED.getCode());
+        String msg = String.format("【CFMOTO机车文化展厅】 访客到达通知\n" +
+                "您的客人%s已到达，请前往等候。", StringUtils.isBlank(queryReserveRecord.getName()) ? queryReserveRecord.getDepName() : queryReserveRecord.getName());
+        DingFacadeClient.reservePush(msg);
         return Result.buildSuccessResult();
     }
 
@@ -263,6 +307,22 @@ public class ReserveRecordService {
          * 更新预约记录表的State字段为4，已取消
          */
         reserveRecordMapper.updateStateByReserveRecordId(reserveRecordId, StateEnum.STATE_CANCELLED.getCode());
+        /**
+         * 钉钉发送消息通知
+         */
+        String name = StringUtils.isBlank(reserveRecord.getName()) ? reserveRecord.getDepName() : reserveRecord.getName();
+
+        String timeStr;
+        try {
+            timeStr = DateFormatUtils.format(DateUtils.parseDate(DateFormatUtils.format(reserveRecord.getReserveDate(), "yyyy-MM-dd") + " " + reserveRecord.getReserveTime().split("-")[0], "yyyy-MM-dd HH:mm"), "MM月dd日 HH时mm分");
+        } catch (ParseException e) {
+            log.error("parse date error:{}", e);
+            return Result.buildErrorResult();
+        }
+        String msg = String.format("【CFMOTO机车文化展厅】取消预约通知\n" +
+                "您有一条预约已取消：\n" +
+                "%s已取消%s的参观预约，请及时处理！", name, timeStr);
+        DingFacadeClient.reservePush(msg);
         return Result.buildSuccessResult();
     }
 

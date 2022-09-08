@@ -5,9 +5,11 @@ import com.cf.support.authertication.UserAuthenticationServer;
 import com.cf.support.authertication.token.dto.UserSessionDTO;
 import com.cf.support.result.PageResponse;
 import com.cf.support.result.Result;
-import com.cf.support.result.ResultCode;
 import com.cf.support.utils.BeanConvertorUtils;
+import com.cf.support.utils.PhoneCheckUtil;
 import com.cf.uip.facade.bo.ReserveRecordBO;
+import com.cf.uip.facade.bo.ReserveValidDateBO;
+import com.cf.uip.facade.bo.ReserveValidTimeBO;
 import com.cf.uip.facade.dto.ReserveEvaluateDTO;
 import com.cf.uip.facade.dto.ReserveRecordDTO;
 import com.cf.uip.facade.enums.BizResultCodeEnum;
@@ -17,6 +19,8 @@ import com.cf.visitor.api.request.ReserveRecordReq;
 import com.cf.visitor.api.request.ReserveReq;
 import com.cf.visitor.api.request.ReserveTimeSelectReq;
 import com.cf.visitor.api.response.ReserveRecordResp;
+import com.cf.visitor.api.response.ReserveValidDateResp;
+import com.cf.visitor.api.response.ReserveValidTimeResp;
 import com.cf.visitor.services.service.ReserveRecordService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -52,7 +56,7 @@ public class ReserveController {
     @PostMapping(value = "/commit")
     @ApiOperation(value = "预约提交接口", notes = "预约提交接口")
     public Result commit(@RequestBody ReserveRecordReq param) {
-        if (StringUtils.isBlank(param.getReserveTime()) || StringUtils.isBlank(param.getReserveDate().toString()) || param.getRecNumber() <= 0 || param.getType() > 6 || param.getType() <= 0) {
+        if (StringUtils.isBlank(param.getReserveTime()) || StringUtils.isBlank(param.getReserveDate().toString()) || param.getRecNumber() <= 0 || param.getType() > 6 || param.getType() <= 0 || !PhoneCheckUtil.isPhoneLegal(param.getTel() == null ? param.getDepTel() : param.getTel())) {
             /**
              * 先判断传入的时间,人数是否为空，为空直接返回，校验失败
              */
@@ -106,21 +110,24 @@ public class ReserveController {
 
     @PostMapping(value = "/select/date")
     @ApiOperation(value = "个人获取可选日期接口", notes = "个人获取可选日期接口")
-    public Result<Set<Date>> getValidDate() {
+    public Result<List<ReserveValidDateResp>> getValidDate() {
         /**
          * 在获取日期的时候就要进行可选择时间的判断，如果这个日期没有可选时间，返回错误
          */
-        Set<Date> validDate = reserveRecordService.getValidDate();
+        List<ReserveValidDateBO> validDate = reserveRecordService.getValidDate();
         if (validDate.isEmpty()) {
             return Result.buildResult(BizResultCodeEnum.NO_OPTIONAL_DATE);
         }
-        return Result.buildSuccessResult(validDate);
+        List<ReserveValidDateResp> reserveValidDateResps = BeanConvertorUtils.copyList(validDate, ReserveValidDateResp.class);
+        return Result.buildSuccessResult(reserveValidDateResps);
     }
 
     @PostMapping(value = "/select/time")
     @ApiOperation(value = "个人获取可选择时间", notes = "个人获取可选择时间")
-    public Result<List<String>> getValidateTime(@RequestBody ReserveTimeSelectReq param) {
-        return Result.buildSuccessResult(reserveRecordService.getValidateTime(param.getReserveDate()));
+    public Result<List<ReserveValidTimeResp>> getValidateTime(@RequestBody ReserveTimeSelectReq param) {
+        List<ReserveValidTimeBO> validateTime = reserveRecordService.getValidateTime(param.getReserveDate());
+        List<ReserveValidTimeResp> reserveValidTimeResps = BeanConvertorUtils.copyList(validateTime, ReserveValidTimeResp.class);
+        return Result.buildSuccessResult(reserveValidTimeResps);
     }
 
     @PostMapping(value = "/records")

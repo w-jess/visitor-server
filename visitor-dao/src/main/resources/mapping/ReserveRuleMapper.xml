@@ -19,7 +19,8 @@
         select
         <include refid="Base_Column_List" />
         from reserve_rule_config
-        where rule_date>= date_sub(now(), interval 1 day)
+        where rule_date>= CURDATE()
+        order by rule_date desc
     </select>
 
     <select id="queryTimeByDate" resultMap="BaseResultMap">

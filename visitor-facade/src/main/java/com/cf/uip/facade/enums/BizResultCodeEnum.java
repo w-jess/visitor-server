@@ -37,7 +37,7 @@ public enum BizResultCodeEnum implements ResultCode {
     ALREADY_RESERVED(103003, "您已预约过"),
     EVALUATED_ALREADY(103004, "您已经评价过一次啦"),
     CANNOT_EVALUATE_BEFORE_REVERSED_TIME(103005, "未在预约时间之后，当前无法评价"),
-    CANNOT_CANCEL_BEFORE_REVERSED_TIME(103006, "预约时间之前无法取消"),
+    CANNOT_CANCEL_BEFORE_REVERSED_TIME(103006, "预约时间之前才能取消"),
 
     ;
 
