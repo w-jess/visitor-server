@@ -6,9 +6,7 @@ public enum StateEnum {
     STATE_REJECTED(3, "已拒绝"),
     STATE_CANCELLED(4, "已取消"),
     STATE_ARRIVED(5, "已到达"),
-    STATE_EVALUATED(6, "已评价"),
-    STATE_TO_BE_CANCELLED(7, "取消"),
-    STATE_TO_BE_EVALUATED(8, "评价");
+    STATE_EVALUATED(6, "已评价");
     private Integer index;
     private String name;
 

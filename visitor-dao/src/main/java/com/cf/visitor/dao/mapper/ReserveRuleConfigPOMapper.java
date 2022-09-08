@@ -10,7 +10,7 @@ import java.util.List;
 
 public interface ReserveRuleConfigPOMapper {
 
-    IPage<ReserveRuleConfigPO> getRuleRecords(Page<?> page);
+    IPage<Date> getRuleRecords(Page<?> page);
 
     int insertList(@Param("list") List<ReserveRuleConfigPO> list);
 

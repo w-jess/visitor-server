@@ -10,6 +10,7 @@ import com.cf.uip.facade.bo.ReserveRecordBO;
 import com.cf.uip.facade.dto.ReserveEvaluateDTO;
 import com.cf.uip.facade.dto.ReserveRecordDTO;
 import com.cf.uip.facade.enums.BizResultCodeEnum;
+import com.cf.uip.facade.enums.OptStateEnum;
 import com.cf.uip.facade.enums.StateEnum;
 import com.cf.visitor.dao.mapper.ReserveEvaluateMapper;
 import com.cf.visitor.dao.mapper.ReserveRecordPOMapper;
@@ -20,8 +21,8 @@ import com.cf.visitor.dao.po.ReserveRulePO;
 import com.cf.visitor.services.integration.DingFacadeClient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.time.DateFormatUtils;
-import org.springframework.stereotype.Service;
 import org.apache.commons.lang3.time.DateUtils;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
@@ -149,7 +150,9 @@ public class ReserveRecordService {
         BeanConvertorUtils.copy(param, reserveRecordPO);
         IPage<ReserveRecordPO> currentUserDate = reserveRecordMapper.getCurrentUserDate(page, reserveRecordPO);
         List<ReserveRecordPO> records = currentUserDate.getRecords();
-        for (ReserveRecordPO record : records) {
+        List<ReserveRecordBO> reserveRecordBOS = BeanConvertorUtils.copyList(records, ReserveRecordBO.class);
+
+        for (ReserveRecordBO record : reserveRecordBOS) {
             Date reserveDate = record.getReserveDate();
             String[] times = record.getReserveTime().split("-");
             String formatDate = DateFormatUtils.format(reserveDate, "yyyy-MM-dd");
@@ -157,28 +160,27 @@ public class ReserveRecordService {
              * 预约时间之前，如果已通过，就设置有取消入口
              */
             if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 1 && record.getState() == StateEnum.STATE_PASSED.getCode()) {
-                record.setState(StateEnum.STATE_TO_BE_CANCELLED.getCode());
+                record.setOptState(OptStateEnum.STATE_TO_BE_CANCELLED.getCode());
             }
             /**
              * 预约时间之后，如果是已通过状态或者有取消入口状态就设置为8，评价
              */
-            if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 2 && (record.getState() == StateEnum.STATE_PASSED.getCode() || record.getState() == StateEnum.STATE_TO_BE_CANCELLED.getCode())) {
-                record.setState(StateEnum.STATE_TO_BE_EVALUATED.getCode());
+            if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 2 && (record.getState() == StateEnum.STATE_PASSED.getCode())) {
+                record.setOptState(OptStateEnum.STATE_TO_BE_EVALUATED.getCode());
             }
             /**
              * 在预约时间内
              */
             if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 0) {
-                record.setState(StateEnum.STATE_ARRIVED.getCode());
+                record.setOptState(OptStateEnum.STATE_ARRIVED.getCode());
             }
             /**
              * 新增未审核状态有取消入口
              */
             if (record.getState() == StateEnum.STATE_UNREVIEWED.getCode()) {
-                record.setState(StateEnum.STATE_TO_BE_CANCELLED.getCode());
+                record.setOptState(OptStateEnum.STATE_TO_BE_CANCELLED.getCode());
             }
         }
-        List<ReserveRecordBO> reserveRecordBOS = BeanConvertorUtils.copyList(records, ReserveRecordBO.class);
         return new PageResponse<>(reserveRecordBOS, param.getPageNo(), currentUserDate.getTotal(), param.getPageSize());
     }
 
@@ -226,7 +228,7 @@ public class ReserveRecordService {
          * 如果获取到的状态不为已通过
          */
         if (queryReserveRecord.getState() != StateEnum.STATE_PASSED.getCode()) {
-            return Result.buildErrorResult();
+            return Result.buildErrorResult("预约记录未审核");
         }
         /**
          * 选取当前用户，将预约记录表中state状态置为5，recordId= recordId

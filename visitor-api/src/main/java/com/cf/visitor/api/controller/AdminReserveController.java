@@ -96,7 +96,7 @@ public class AdminReserveController {
     @PostMapping(value = "/config/save")
     @ApiOperation(value = "保存配置接口", notes = "保存配置接口")
     public Result saveConfig(@RequestBody ReserveRuleSaveReq param) {
-        List<ReserveRuleAddDTO> listDTO = BeanConvertorUtils.copyList(param.getSaveList(), ReserveRuleAddDTO.class);
-        return adminReserveService.saveConfig(param.getRuleDate(), listDTO);
+        List<ReserveRuleAddDTO> saveList = BeanConvertorUtils.copyList(param.getSaveList(), ReserveRuleAddDTO.class);
+        return adminReserveService.saveConfig(param.getRuleDate(), saveList);
     }
 }

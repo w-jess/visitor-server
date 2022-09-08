@@ -11,11 +11,11 @@
   <sql id="Base_Column_List">
     reserve_rule_config_id, rule_date, rule_start_tm, rule_end_tm, rule_number
   </sql>
-  <select id="getRuleRecords" resultMap="BaseResultMap">
+  <select id="getRuleRecords" resultType="java.util.Date">
     select
-    <include refid="Base_Column_List" />
+    rule_date as ruleDate
 	  from reserve_rule_config
-	  where rule_date >= CURDATE()
+	  where rule_date >= CURDATE() group by rule_date
 	  order by rule_date desc
   </select>
   <insert id="insertList" parameterType="java.util.List">
