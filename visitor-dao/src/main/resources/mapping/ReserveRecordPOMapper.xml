@@ -94,7 +94,7 @@
         and reserve_date = #{item.reserveDate}
       </if>
       <if test="item.state!=null">
-        and state = #{item.state}
+        and state != #{item.state}
       </if>
       <if test="item.type!=null">
         and type = #{item.type}
