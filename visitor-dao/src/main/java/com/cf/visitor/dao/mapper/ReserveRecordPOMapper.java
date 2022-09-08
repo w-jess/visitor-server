@@ -18,8 +18,6 @@ public interface ReserveRecordPOMapper {
 
     ReserveRecordPO selectByPrimaryKey(Long reserveRecordId);
 
-    List<ReserveRecordPO> selectByDate(Date reserveDate);
-
     List<ReserveRecordPO> queryTimeByDate(Date reserveDate);
 
     List<ReserveRecordPO> selectBySelective(@Param("item") ReserveRecordPO record);

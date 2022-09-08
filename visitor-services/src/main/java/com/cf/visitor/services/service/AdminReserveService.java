@@ -170,19 +170,29 @@ public class AdminReserveService {
         }
         List<ReserveRuleConfigPO> addList = new ArrayList();
         List<ReserveRuleConfigPO> updateList = new ArrayList();
+        List<Long> deleteList = reserveRuleConfigPOMapper.getIdsByDate(ruleDate);
 
         for (ReserveRuleAddDTO param : saveListParams) {
             ReserveRuleConfigPO ruleConfig = new ReserveRuleConfigPO();
             BeanConvertorUtils.copy(param, ruleConfig);
             ruleConfig.setRuleDate(ruleDate);
-            if (param.getReserveRuleConfigId() == null) {
+            Long reserveRuleConfigId = param.getReserveRuleConfigId();
+            if (reserveRuleConfigId == null) {
                 addList.add(ruleConfig);
             } else {
                 updateList.add(ruleConfig);
             }
+            if (deleteList.contains(reserveRuleConfigId)) {
+                deleteList.remove(reserveRuleConfigId);
+            }
         }
 
         String date = DateFormatUtils.format(ruleDate, "yyyy-MM-dd");
+
+        //批量删除操作
+        if (deleteList != null && !deleteList.isEmpty()) {
+            reserveRuleConfigPOMapper.deleteList(deleteList);
+        }
 
         //批量修改操作
         if (updateList != null && !updateList.isEmpty()) {
@@ -214,17 +224,17 @@ public class AdminReserveService {
         //批量新增并判断时间段重合
         if (addList != null && !addList.isEmpty()) {
             List<ReserveRuleConfigPO> records = reserveRuleConfigPOMapper.getRuleRecordsByDate(ruleDate);
-            List<Map<String, String>> mapList = new ArrayList<>();
+            List<Map<String, String>> mapArrayList = new ArrayList<>();
             for (ReserveRuleConfigPO record : records) {
                 Map<String, String> map = new HashMap<>();
                 map.put("start", CFDateUtils.formatDate(date + record.getRuleStartTm()));
                 map.put("end", CFDateUtils.formatDate(date + record.getRuleEndTm()));
-                mapList.add(map);
+                mapArrayList.add(map);
             }
             for (ReserveRuleConfigPO addPO : addList) {
                 String startTime = date + " " + addPO.getRuleStartTm();
                 String endTime = date + " " + addPO.getRuleEndTm();
-                if (!CFDateUtils.isNormal(startTime, endTime, mapList)) {
+                if (!CFDateUtils.isNormal(startTime, endTime, mapArrayList)) {
                     throw new BusinessException("新增配置时间段有重合");
                 }
             }
