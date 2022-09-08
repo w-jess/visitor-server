@@ -215,7 +215,7 @@ public class AdminReserveService {
                 String startTime = date + " " + updatePO.getRuleStartTm();
                 String endTime = date + " " + updatePO.getRuleEndTm();
                 if (!CFDateUtils.isNormal(startTime, endTime, mapList)) {
-                    Result.buildErrorResult("修改配置与预约记录有冲突");
+                    throw new BusinessException("修改配置与预约记录有冲突");
                 }
             }
             reserveRuleConfigPOMapper.updateRecords(updateList);
