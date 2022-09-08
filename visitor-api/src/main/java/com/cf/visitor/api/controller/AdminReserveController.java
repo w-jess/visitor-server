@@ -5,24 +5,32 @@ import com.cf.support.result.PageRequest;
 import com.cf.support.result.PageResponse;
 import com.cf.support.result.Result;
 import com.cf.support.utils.BeanConvertorUtils;
+import com.cf.support.utils.ExcelUtiles;
 import com.cf.uip.facade.bo.ReserveRecordBO;
 import com.cf.uip.facade.bo.ReserveRuleConfigBO;
 import com.cf.uip.facade.bo.ReserveRuleDateBO;
-import com.cf.uip.facade.dto.*;
+import com.cf.uip.facade.dto.ReserveOptDTO;
+import com.cf.uip.facade.dto.ReserveRecDTO;
+import com.cf.uip.facade.dto.ReserveRuleAddDTO;
+import com.cf.uip.facade.enums.TypeEnum;
 import com.cf.visitor.api.annotation.AdminOptLogTitle;
-import com.cf.visitor.api.request.*;
+import com.cf.visitor.api.request.ReserveOptReq;
+import com.cf.visitor.api.request.ReserveRecReq;
+import com.cf.visitor.api.request.ReserveRuleSaveReq;
+import com.cf.visitor.api.response.ExportReserveRecordResp;
 import com.cf.visitor.api.response.ReserveRecordResp;
 import com.cf.visitor.api.response.ReserveRuleConfigResp;
 import com.cf.visitor.api.response.ReserveRuleDateResp;
 import com.cf.visitor.services.service.AdminReserveService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.time.DateFormatUtils;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -47,6 +55,40 @@ public class AdminReserveController {
         PageResponse<ReserveRecordBO> result = adminReserveService.pageRecord(dto);
         List<ReserveRecordResp> reserveRecordResp = BeanConvertorUtils.copyList(result.getList(), ReserveRecordResp.class);
         return Result.buildSuccessResult(new PageResponse(reserveRecordResp, result.getPageNo(), result.getTotal(), result.getPageSize()));
+    }
+
+    @PostMapping(value = "/exportReserveList")
+    @ApiOperation(value = "导出预约记录接口", notes = "导出预约记录接口")
+    public void exportReserveList(@RequestBody ReserveRecReq param, HttpServletResponse response) {
+        ReserveRecDTO dto = new ReserveRecDTO();
+        BeanConvertorUtils.copy(param, dto);
+        List<ReserveRecordBO> result = adminReserveService.exportReserveList(dto);
+        List<ExportReserveRecordResp> list = new ArrayList<>();
+        for (ReserveRecordBO item : result) {
+            ExportReserveRecordResp exportItem = new ExportReserveRecordResp();
+            exportItem.setType(TypeEnum.getName(item.getType()));
+
+            exportItem.setRecTime(DateFormatUtils.format(item.getReserveDate(), "yyyy-MM-dd") + " " + item.getReserveTime());
+            exportItem.setRecNumber(item.getRecNumber());
+            exportItem.setRecBusiness(item.getRecBusiness());
+
+            //导出数据 来访者姓名/对接人姓名
+            String name = item.getName();
+            if (StringUtils.isBlank(name)) {
+                name = item.getDepName();
+            }
+            exportItem.setName(name);
+
+            //导出数据 手机号/对接人电话
+            String tel = item.getTel();
+            if (StringUtils.isBlank(tel)) {
+                tel = item.getDepTel();
+            }
+            exportItem.setTel(tel);
+
+            list.add(exportItem);
+        }
+        ExcelUtiles.exportExcel(list, "预约记录", "预约记录", ExportReserveRecordResp.class, "预约记录.xls", response);
     }
 
     @PostMapping(value = "/detail")

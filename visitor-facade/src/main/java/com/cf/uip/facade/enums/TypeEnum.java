@@ -8,16 +8,25 @@ public enum TypeEnum {
     TYPE_GOVERNMENT_VISIT(5, "政务参观"),
     TYPE_OTHER(6, "其他");
 
-    private Integer index;
+    private Integer code;
     private String name;
 
     TypeEnum(Integer index, String name) {
-        this.index = index;
+        this.code = index;
         this.name = name;
     }
 
-    public int getCode() {
-        return index;
+    public Integer getCode() {
+        return code;
     }
 
+    public static String getName(Integer code) {
+        TypeEnum[] typeEnums = values();
+        for (TypeEnum carTypeEnum : typeEnums) {
+            if (carTypeEnum.getCode().equals(code)) {
+                return carTypeEnum.name;
+            }
+        }
+        return null;
+    }
 }

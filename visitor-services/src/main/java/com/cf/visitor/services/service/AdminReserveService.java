@@ -51,6 +51,13 @@ public class AdminReserveService {
         return new PageResponse<>(reserveRecordBOS, param.getPageNo(), reserveRecords.getTotal(), param.getPageSize());
     }
 
+    public List<ReserveRecordBO> exportReserveList(ReserveRecDTO param) {
+        ReserveRecordPO recordPO = new ReserveRecordPO();
+        BeanConvertorUtils.copy(param, recordPO);
+        List<ReserveRecordPO> reserveRecords = reserveRecordPOMapper.getList(recordPO);
+        return BeanConvertorUtils.copyList(reserveRecords, ReserveRecordBO.class);
+    }
+
     public ReserveRecordBO detailRecord(Long reserveRecordId) {
         ReserveRecordPO recordPO = reserveRecordPOMapper.selectByPrimaryKey(reserveRecordId);
         ReserveRecordBO recordBO = new ReserveRecordBO();

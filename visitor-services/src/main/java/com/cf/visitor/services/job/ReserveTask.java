@@ -12,9 +12,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-/**
- * 预约定时任务创建钉钉日程
- */
+
 @Slf4j
 @Component
 @EnableScheduling   // 1.开启定时任务
@@ -23,7 +21,9 @@ public class ReserveTask {
     @Value("${spring.profiles.active}")
     private String profiles;
 
-
+    /**
+     * 每天凌晨3点创建钉钉日程
+     */
     @Async
 //    @Scheduled(cron = "0 0/1 * * * ? ") //间隔1分钟
     @Scheduled(cron = "0 0 3 * * ? ") //每天凌晨3点
@@ -31,7 +31,7 @@ public class ReserveTask {
         try {
             String traceId = UUID.randomUUID().toString().replaceAll("-", "").toUpperCase();
             MDC.put(traceId, traceId);
-            if(!"prod".equals(profiles)){
+            if (!"prod".equals(profiles)) {
                 return;
             }
             long tm = System.currentTimeMillis();
@@ -41,7 +41,31 @@ public class ReserveTask {
         } catch (Exception e) {
             log.error("ReserveTaskErr", e);
             DingAlarmUtils.alarmException("ReserveTaskErr" + e.getMessage());
-        }finally {
+        } finally {
+            MDC.clear();
+        }
+    }
+
+
+    /**
+     * 每天17点通知导出excel
+     */
+    @Async
+//    @Scheduled(cron = "0 0/1 * * * ? ") //间隔1分钟
+    @Scheduled(cron = "0 0 17 * * ? ") //每天17点
+    public void dingtalkExport() {
+        try {
+            String traceId = UUID.randomUUID().toString().replaceAll("-", "").toUpperCase();
+            MDC.put(traceId, traceId);
+
+            long tm = System.currentTimeMillis();
+            log.info("dingtalkExportStart");
+
+            log.info("dingtalkExportEnd,rt={}", (System.currentTimeMillis() - tm));
+        } catch (Exception e) {
+            log.error("dingtalkExportErr", e);
+            DingAlarmUtils.alarmException("dingtalkExportErr" + e.getMessage());
+        } finally {
             MDC.clear();
         }
     }

@@ -14,6 +14,8 @@ public interface ReserveRecordPOMapper {
 
     IPage<ReserveRecordPO> getReserveRecords(Page<?> page, @Param("item") ReserveRecordPO record);
 
+    List<ReserveRecordPO> getList(@Param("item") ReserveRecordPO record);
+
     ReserveRecordPO selectByPrimaryKey(Long reserveRecordId);
 
     List<ReserveRecordPO> selectByDate(Date reserveDate);
