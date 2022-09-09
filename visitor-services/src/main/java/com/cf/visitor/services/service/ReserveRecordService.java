@@ -17,10 +17,10 @@ import com.cf.uip.facade.enums.OptStateEnum;
 import com.cf.uip.facade.enums.StateEnum;
 import com.cf.visitor.dao.mapper.ReserveEvaluateMapper;
 import com.cf.visitor.dao.mapper.ReserveRecordPOMapper;
-import com.cf.visitor.dao.mapper.ReserveRuleMapper;
+import com.cf.visitor.dao.mapper.ReserveRuleConfigPOMapper;
 import com.cf.visitor.dao.po.ReserveEvaluatePO;
 import com.cf.visitor.dao.po.ReserveRecordPO;
-import com.cf.visitor.dao.po.ReserveRulePO;
+import com.cf.visitor.dao.po.ReserveRuleConfigPO;
 import com.cf.visitor.services.integration.DingFacadeClient;
 import com.cf.visitor.services.properties.SmsProperties;
 import lombok.extern.slf4j.Slf4j;
@@ -39,7 +39,7 @@ import java.util.*;
 @Slf4j
 public class ReserveRecordService {
     @Resource
-    private ReserveRuleMapper reserveRuleMapper;
+    private ReserveRuleConfigPOMapper reserveRuleMapper;
 
     @Resource
     private ReserveRecordPOMapper reserveRecordMapper;
@@ -142,11 +142,11 @@ public class ReserveRecordService {
      * @return
      */
     public List<ReserveValidDateBO> getValidDate() {
-        List<ReserveRulePO> reserveRulePOS = reserveRuleMapper.queryAllDate();
+        List<ReserveRuleConfigPO> reserveRulePOS = reserveRuleMapper.queryDatesBiggerThanNow();
         ArrayList<ReserveValidDateBO> dates = new ArrayList<>();
         LinkedHashSet<Date> sets = new LinkedHashSet<>();
 
-        for (ReserveRulePO reserveRulePO : reserveRulePOS) {
+        for (ReserveRuleConfigPO reserveRulePO : reserveRulePOS) {
             sets.add(reserveRulePO.getRuleDate());
         }
         for (Date ruleDate : sets) {
@@ -167,7 +167,7 @@ public class ReserveRecordService {
     }
 
     public List<ReserveValidTimeBO> getValidateTime(Date reserveDate) {
-        List<ReserveRulePO> reserveRulePOS = reserveRuleMapper.queryTimeByDate(reserveDate);
+        List<ReserveRuleConfigPO> reserveRulePOS = reserveRuleMapper.queryTimeByDate(reserveDate);
         List<ReserveRecordPO> reserveRecordPOS = reserveRecordMapper.queryTimeByDate(reserveDate);
         HashMap<String, Integer> map = new HashMap<>();
         for (ReserveRecordPO reserveRecordPO : reserveRecordPOS) {
@@ -175,7 +175,7 @@ public class ReserveRecordService {
             map.put(reserveTime, reserveRecordPO.getRecNumber());
         }
         ArrayList<ReserveValidTimeBO> timeArr = new ArrayList<>();
-        for (ReserveRulePO reserveRulePO : reserveRulePOS) {
+        for (ReserveRuleConfigPO reserveRulePO : reserveRulePOS) {
             Integer num = 0;
             /**
              * 将开始时间，结束时间拼接起来

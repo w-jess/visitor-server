@@ -28,4 +28,10 @@ public interface ReserveRuleConfigPOMapper {
 
     int updateRecords(@Param("list") List<ReserveRuleConfigPO> list);
 
+    // 查询所有日期大于当前日期的可选日期
+    List<ReserveRuleConfigPO> queryDatesBiggerThanNow();
+
+    // 查询日期等于当前日期的时间段
+    List<ReserveRuleConfigPO> queryTimeByDate(Date ruleDate);
+
 }

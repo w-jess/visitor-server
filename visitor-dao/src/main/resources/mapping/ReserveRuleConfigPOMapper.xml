@@ -87,4 +87,23 @@
 			where reserve_rule_config_id = #{item.reserveRuleConfigId}
 		</foreach>
 	</update>
+
+	<select id="queryDatesBiggerThanNow" resultMap="BaseResultMap">
+		select
+		<include refid="Base_Column_List"/>
+		from reserve_rule_config
+		where rule_date> CURDATE()
+		order by rule_date desc
+	</select>
+
+	<select id="queryTimeByDate" resultMap="BaseResultMap">
+		select
+		<include refid="Base_Column_List"/>
+		from reserve_rule_config
+		<where>
+			<if test="ruleDate!=null">
+				rule_date = #{ruleDate}
+			</if>
+		</where>
+	</select>
 </mapper>
