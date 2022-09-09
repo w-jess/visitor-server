@@ -76,6 +76,8 @@ public class AdminReserveController {
             String name = item.getName();
             if (StringUtils.isBlank(name)) {
                 name = item.getDepName();
+            } else {
+                name = name + "/" + item.getDepName();
             }
             exportItem.setName(name);
 
