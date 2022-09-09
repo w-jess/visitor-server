@@ -80,7 +80,7 @@ public class DingFacadeClient {
                 .setTimeZone("Asia/Shanghai");
         CreateEventRequest.CreateEventRequestStart start = new CreateEventRequest.CreateEventRequestStart()
 //                .setDate("2022-08-18");
-                .setDateTime("2022-08-22T13:30:30+08:00")
+                .setDateTime(startTime)
                 .setTimeZone("Asia/Shanghai");
         CreateEventRequest createEventRequest = new CreateEventRequest()
                 .setSummary(title)

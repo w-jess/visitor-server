@@ -118,6 +118,19 @@
       </if>
     </where>
   </select>
+  <select id="selectByDateSelective" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from reserve_record
+    <where>
+      <if test="item.reserveDate!=null">
+        and reserve_date = #{item.reserveDate}
+      </if>
+      <if test="item.state!=null">
+        and state = #{item.state}
+      </if>
+    </where>
+  </select>
   <select id="getCurrentUserDate" resultMap="BaseResultMap">
     select
     <include refid="Base_Column_List"/>

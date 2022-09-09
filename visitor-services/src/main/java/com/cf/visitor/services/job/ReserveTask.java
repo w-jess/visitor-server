@@ -1,6 +1,7 @@
 package com.cf.visitor.services.job;
 
 import com.cf.support.utils.DingAlarmUtils;
+import com.cf.visitor.services.integration.DingFacadeClient;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,7 +27,7 @@ public class ReserveTask {
      */
     @Async
 //    @Scheduled(cron = "0 0/1 * * * ? ") //间隔1分钟
-    @Scheduled(cron = "0 0 3 * * ? ") //每天凌晨3点
+    @Scheduled(cron = "0 4 10 * * ? ") //每天凌晨3点
     public void createCalendars() {
         try {
             String traceId = UUID.randomUUID().toString().replaceAll("-", "").toUpperCase();
@@ -36,7 +37,7 @@ public class ReserveTask {
             }
             long tm = System.currentTimeMillis();
             log.info("ReserveTaskStart");
-
+            //AdminReserveService.Calendar();
             log.info("ReserveTaskEnd,rt={}", (System.currentTimeMillis() - tm));
         } catch (Exception e) {
             log.error("ReserveTaskErr", e);
@@ -60,7 +61,8 @@ public class ReserveTask {
 
             long tm = System.currentTimeMillis();
             log.info("dingtalkExportStart");
-
+            //TODO 环境判断，点击查看链接跳转
+            DingFacadeClient.reservePush("【CFMOTO机车文化展厅】请点击前往查看次日接待详情");
             log.info("dingtalkExportEnd,rt={}", (System.currentTimeMillis() - tm));
         } catch (Exception e) {
             log.error("dingtalkExportErr", e);

@@ -8,6 +8,7 @@ import com.cf.support.result.Result;
 import com.cf.support.utils.BeanConvertorUtils;
 import com.cf.support.utils.CFDateUtils;
 import com.cf.uip.facade.bo.ReserveRecordBO;
+import com.cf.uip.facade.bo.ReserveRecordDateBO;
 import com.cf.uip.facade.bo.ReserveRuleConfigBO;
 import com.cf.uip.facade.bo.ReserveRuleDateBO;
 import com.cf.uip.facade.dto.ReserveOptDTO;
@@ -19,8 +20,11 @@ import com.cf.visitor.dao.mapper.ReserveRecordPOMapper;
 import com.cf.visitor.dao.mapper.ReserveRuleConfigPOMapper;
 import com.cf.visitor.dao.po.ReserveRecordPO;
 import com.cf.visitor.dao.po.ReserveRuleConfigPO;
+import com.cf.visitor.services.integration.DingFacadeClient;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
+import org.apache.commons.lang3.time.DateUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,6 +39,9 @@ public class AdminReserveService {
 
     @Resource
     private ReserveRuleConfigPOMapper reserveRuleConfigPOMapper;
+
+    @Value("${dingCalendar.userId}")
+    private String userId;
 
     public PageResponse<ReserveRecordBO> pageRecord(ReserveRecDTO param) {
         ReserveRecordPO recordPO = new ReserveRecordPO();
@@ -241,5 +248,24 @@ public class AdminReserveService {
             reserveRuleConfigPOMapper.insertList(addList);
         }
         return Result.buildSuccessResult();
+    }
+
+    public void Calendar() throws Exception {
+        String format = DateFormatUtils.format(new Date(), "yyyy-MM-dd");
+        Date date = DateUtils.parseDate(format, "yyyy-MM-dd");
+        ReserveRecordPO reserveRecordPO = new ReserveRecordPO();
+        reserveRecordPO.setReserveDate(date);
+        reserveRecordPO.setState(StateEnum.STATE_PASSED.getCode());
+        List<ReserveRecordPO> reserveRecordPOS = reserveRecordPOMapper.selectByDateSelective(reserveRecordPO);
+        List<ReserveRecordDateBO> recordDateBOS = BeanConvertorUtils.copyList(reserveRecordPOS, ReserveRecordDateBO.class);
+        for (ReserveRecordDateBO recordDateBO : recordDateBOS) {
+            String[] times = recordDateBO.getReserveTime().split("-");
+            Date startDate = DateUtils.parseDate(format + times[0], "yyyy-MM-ddHH:mm");
+            Date endDate = DateUtils.parseDate(format + times[1], "yyyy-MM-ddHH:mm");
+            String type = TypeEnum.getName(recordDateBO.getType());
+            String title = "线上预约参展访客：【" + type + "】 " + recordDateBO.getRecBusiness() + " 共" + recordDateBO.getRecNumber() + "个人";
+            String desc = title + "通过线上访客系统预约参观展厅";
+            DingFacadeClient.createCalendars(userId, title, desc, startDate, endDate);
+        }
     }
 }

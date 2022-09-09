@@ -22,6 +22,8 @@ public interface ReserveRecordPOMapper {
 
     List<ReserveRecordPO> selectBySelective(@Param("item") ReserveRecordPO record);
 
+    List<ReserveRecordPO> selectByDateSelective(@Param("item") ReserveRecordPO record);
+
     // 获取预约记录接口
     IPage<ReserveRecordPO> getCurrentUserDate(Page<?> page, @Param("item") ReserveRecordPO userId);
 
