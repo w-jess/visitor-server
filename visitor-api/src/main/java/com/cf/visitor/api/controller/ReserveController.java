@@ -58,23 +58,32 @@ public class ReserveController {
     public Result commit(@RequestBody ReserveRecordReq param) {
         if (StringUtils.isBlank(param.getReserveTime()) || StringUtils.isBlank(param.getReserveDate().toString()) || param.getRecNumber() <= 0 || param.getType() > 6 || param.getType() <= 0 || !PhoneCheckUtil.isPhoneLegal(param.getTel() == null ? param.getDepTel() : param.getTel())) {
             /**
-             * 先判断传入的时间,人数是否为空，为空直接返回，校验失败
+             * 先判断传入的时间,人数是否为空，为空直接返回，校验失败,type 是否合法
              */
             return Result.buildResult(BizResultCodeEnum.PARAM_ERROR);
         }
         int type = param.getType();
         // 1.个人
         if (type == TypeEnum.TYPE_PERSONAL.getCode()) {
-            // 访客姓名，联系方式，性别，身份证号，参观日期，参观时间, （联系方式可能传进来邮箱之类的）
-            if (StringUtils.isBlank(param.getName()) || StringUtils.isBlank(param.getTel()) || param.getIdNo().length() != 18 || StringUtils.isBlank(String.valueOf(param.getSex()))) {
+            // 访客姓名，联系方式，性别，身份证号，参观日期，参观时间,
+            if (StringUtils.isBlank(param.getName()) || StringUtils.isBlank(param.getTel()) || param.getIdNo().length() != 18 || StringUtils.isBlank(String.valueOf(param.getSex())) || param.getName().length() > 20 || (param.getSex() != 2 && param.getSex() != 1)) {
                 // 参数校验 失败
                 return Result.buildResult(BizResultCodeEnum.PARAM_ERROR);
             }
         }
+
+        // 不是个人的时候判断
+        if (param.getType() != 1) {
+            // 统一判断对接人姓名长度,描述长度
+            if ((!StringUtils.isBlank(param.getDepName()) && param.getDepName().length() > 20) || StringUtils.isBlank(String.valueOf(param.getRecDesc())) || param.getRecDesc().length() > 100 || param.getRecBusiness().length() > 50 || param.getDepartment().length() > 20 || param.getName().length() > 20 || param.getSpecialReq().length() > 100 || param.getRecWelcome().length() > 50) {
+                return Result.buildResult(BizResultCodeEnum.PARAM_ERROR);
+            }
+        }
+
         // 2.工业旅游
         if (type == TypeEnum.TYPE_INDUSTRIAL_TOURISM.getCode()) {
             // 对接人姓名，对接人电话，参观时间，人数，描述
-            if (StringUtils.isBlank(param.getDepName()) || StringUtils.isBlank(param.getDepTel()) || StringUtils.isBlank(String.valueOf(param.getRecDesc()))) {
+            if (StringUtils.isBlank(param.getDepTel())) {
                 return Result.buildResult(BizResultCodeEnum.PARAM_ERROR);
             }
         }
@@ -82,21 +91,21 @@ public class ReserveController {
         if (type == TypeEnum.TYPE_BUSINESS_VISIT.getCode() || type == TypeEnum.TYPE_GOVERNMENT_VISIT.getCode()) {
             // 来访者姓名，单位，讲解需求，描述， 对接人部门、姓名、电话，
             // 来访者姓名， 来访者单位， 讲解需求， 描述， 对接人部门， 对接人姓名， 对接人电话
-            if (StringUtils.isBlank(param.getName()) || StringUtils.isBlank(param.getRecBusiness()) || StringUtils.isBlank(param.getRecDesc()) || StringUtils.isBlank(param.getDepartment()) || StringUtils.isBlank(param.getDepName()) || StringUtils.isBlank(param.getDepTel())) {
+            if (StringUtils.isBlank(param.getRecBusiness()) || StringUtils.isBlank(param.getDepartment()) || StringUtils.isBlank(param.getDepTel()) || StringUtils.isBlank(param.getName())) {
                 return Result.buildResult(BizResultCodeEnum.PARAM_ERROR);
             }
         }
         // 4.参观交流
         if (type == TypeEnum.TYPE_VISIT_AND_COMMUNICATION.getCode()) {
-            // 来访者单位、来访者姓名，电话， 描述
-            if (StringUtils.isBlank(param.getRecBusiness()) || StringUtils.isBlank(param.getName()) || StringUtils.isBlank(param.getTel()) || StringUtils.isBlank(param.getRecDesc())) {
+            // 来访者单位、对接人姓名，对接人电话， 描述
+            if (StringUtils.isBlank(param.getRecBusiness()) || StringUtils.isBlank(param.getDepTel())) {
                 return Result.buildResult(BizResultCodeEnum.PARAM_ERROR);
             }
         }
         // 6.其他
         if (type == TypeEnum.TYPE_OTHER.getCode()) {
             // 对接人姓名、电话，描述
-            if (StringUtils.isBlank(param.getDepName()) || StringUtils.isBlank(param.getDepTel()) || StringUtils.isBlank(param.getRecDesc())) {
+            if (StringUtils.isBlank(param.getDepTel())) {
                 return Result.buildResult(BizResultCodeEnum.PARAM_ERROR);
             }
         }

@@ -113,7 +113,7 @@ public class ReserveRecordService {
                 "您有新的预约申请，请点击查看%s提交申请，\n" +
                 "预约时间%s，\n" +
                 "来访单位：%s,\n" +
-                "联系电话：%s, \n", name, timeStr, name, phone);
+                "联系电话：%s \n", name, timeStr, name, phone);
         DingFacadeClient.reservePush(msg);
     }
 
@@ -306,6 +306,14 @@ public class ReserveRecordService {
          */
         ReserveRecordPO queryReserveRecord = reserveRecordMapper.queryCurrentStateByReserveRecordId(reserveRecordId);
         /**
+         * 预约时间之后无法点击已到达
+         */
+        String formatDate = DateFormatUtils.format(queryReserveRecord.getReserveDate(), "yyyy-MM-dd");
+        String[] times = queryReserveRecord.getReserveTime().split("-");
+        if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 2) {
+            return Result.buildResult(BizResultCodeEnum.CANNOT_ARRIVE_AFTER_RESERVE_TIME);
+        }
+        /**
          * 如果获取到的状态不为已通过
          */
         if (queryReserveRecord.getState() != StateEnum.STATE_PASSED.getCode()) {
@@ -334,7 +342,7 @@ public class ReserveRecordService {
          */
         ReserveRecordPO reserveRecord = reserveRecordMapper.queryCurrentStateByReserveRecordId(reserveRecordId);
         if (reserveRecord.getState() != StateEnum.STATE_PASSED.getCode()) {
-            return Result.buildErrorResult("当前状态未通过审核，取消失败");
+            return Result.buildErrorResult("当前状态已改变，请刷新页面重新操作");
         }
         /**
          * 预约时间之前才能取消
