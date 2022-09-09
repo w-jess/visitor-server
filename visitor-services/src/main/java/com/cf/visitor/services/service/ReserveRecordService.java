@@ -22,12 +22,12 @@ import com.cf.visitor.dao.po.ReserveEvaluatePO;
 import com.cf.visitor.dao.po.ReserveRecordPO;
 import com.cf.visitor.dao.po.ReserveRulePO;
 import com.cf.visitor.services.integration.DingFacadeClient;
+import com.cf.visitor.services.properties.SmsProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.time.DateFormatUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,7 +48,7 @@ public class ReserveRecordService {
     private ReserveEvaluateMapper reserveEvaluateMapper;
 
     @Autowired
-    private Environment env;
+    private SmsProperties sms;
 
     public Result saveToReserveRecord(ReserveRecordDTO param) {
         /**
@@ -68,7 +68,7 @@ public class ReserveRecordService {
             }
             /**
              * 如果是个人的话自动通过，
-             * TODO: 钉钉通知管理员，短信通知访客
+             * 钉钉通知管理员，短信通知访客
              */
             param.setState(StateEnum.STATE_PASSED.getCode());
         }
@@ -87,26 +87,46 @@ public class ReserveRecordService {
             /**
              * 如果个人预约，自动通过申请，并发送短信
              */
-            SmsUtil.sendSms(env.getProperty("sms.extno"), env.getProperty("sms.account"), env.getProperty("sms.password"), phone, "【CFMOTO机车文化展厅】您好！您已预约成功，点击小程序了解详情。请按预约时间准时前往，CFMOTO期待您的到来！温馨提示：如不能按时到达请提前取消预约");
+            smsSend(phone);
         }
-        String dateFormat = DateFormatUtils.format(param.getReserveDate(), "yyyy-MM-dd");
-        String name = StringUtils.isBlank(param.getName()) ? param.getDepName() : param.getName();
+
         String timeStr;
         try {
-            timeStr = DateFormatUtils.format(DateUtils.parseDate(dateFormat + " " + param.getReserveTime().split("-")[0], "yyyy-MM-dd HH:mm"), "MM月dd日 HH时mm分");
+            timeStr = DateFormatUtils.format(DateUtils.parseDate(DateFormatUtils.format(param.getReserveDate(), "yyyy-MM-dd") + " " + param.getReserveTime().split("-")[0], "yyyy-MM-dd HH:mm"), "MM月dd日 HH时mm分");
         } catch (ParseException e) {
             log.error("parse date error:{}", e);
             return Result.buildErrorResult();
         }
+        dingTalkSend(StringUtils.isBlank(param.getName()) ? param.getDepName() : param.getName(), timeStr, phone);
+        return Result.buildSuccessResult();
+    }
+
+    // 发短信
+    private void smsSend(String phone) {
+        SmsUtil.sendSms(sms.getExtno(), sms.getAccount(), sms.getPassword(), phone, "【CFMOTO机车文化展厅】您好！您已预约成功，点击小程序了解详情。请按预约时间准时前往，CFMOTO期待您的到来！温馨提示：如不能按时到达请提前取消预约");
+    }
+
+    private void dingTalkSend(String name, String timeStr, String phone) {
         String msg = String.format("【CFMOTO机车文化展厅】预约通知 \n" +
                 "您有新的预约申请，请点击查看%s提交申请，\n" +
                 "预约时间%s，\n" +
                 "来访单位：%s,\n" +
                 "联系电话：%s, \n", name, timeStr, name, phone);
         DingFacadeClient.reservePush(msg);
-        return Result.buildSuccessResult();
     }
 
+    private void dingTalkSend(ReserveRecordPO queryReserveRecord) {
+        String msg = String.format("【CFMOTO机车文化展厅】 访客到达通知\n" +
+                "您的客人%s已到达，请前往等候。", StringUtils.isBlank(queryReserveRecord.getName()) ? queryReserveRecord.getDepName() : queryReserveRecord.getName());
+        DingFacadeClient.reservePush(msg);
+    }
+
+    private void dingTalkSend(String name, String timeStr) {
+        String msg = String.format("【CFMOTO机车文化展厅】取消预约通知\n" +
+                "您有一条预约已取消：\n" +
+                "%s已取消%s的参观预约，请及时处理！", name, timeStr);
+        DingFacadeClient.reservePush(msg);
+    }
 
     /**
      * 获取可选日期
@@ -204,15 +224,17 @@ public class ReserveRecordService {
                 record.setOptState(OptStateEnum.STATE_TO_BE_CANCELLED.getCode());
             }
             /**
-             * 预约时间之后，如果是已通过状态或者有取消入口状态就设置为8，评价
+             * 预约时间之后，如果是已通过状态或者有到达态就设置为8，评价
              */
-            if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 2 && (record.getState() == StateEnum.STATE_PASSED.getCode())) {
+            if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 2 && (record.getState() == StateEnum.STATE_PASSED.getCode()) || record.getState() == StateEnum.STATE_ARRIVED.getCode()) {
+                record.setState(StateEnum.STATE_PASSED.getCode());
                 record.setOptState(OptStateEnum.STATE_TO_BE_EVALUATED.getCode());
             }
             /**
-             * 在预约时间内
+             * 在通过的前提下，预约时间内 , 显示已到达 （在时间段内&&已通过）||（在时间段内&&已到达）
              */
-            if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 0) {
+            if ((belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 0 && record.getState() == StateEnum.STATE_PASSED.getCode()) || ((belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 0 && record.getState() == StateEnum.STATE_ARRIVED.getCode()))) {
+                record.setState(StateEnum.STATE_PASSED.getCode());
                 record.setOptState(OptStateEnum.STATE_ARRIVED.getCode());
             }
             /**
@@ -221,6 +243,14 @@ public class ReserveRecordService {
             if (record.getState() == StateEnum.STATE_UNREVIEWED.getCode()) {
                 record.setOptState(OptStateEnum.STATE_TO_BE_CANCELLED.getCode());
             }
+            /**
+             * 已评价状态
+             */
+            if (record.getState() == StateEnum.STATE_EVALUATED.getCode()) {
+                record.setOptState(OptStateEnum.STATE_EVALUATED.getCode());
+                record.setState(StateEnum.STATE_PASSED.getCode());
+            }
+            record.setRecTime(DateFormatUtils.format(record.getReserveDate(), "yyyy/MM/dd") + " " + record.getReserveTime());
         }
         return new PageResponse<>(reserveRecordBOS, param.getPageNo(), currentUserDate.getTotal(), param.getPageSize());
     }
@@ -275,9 +305,10 @@ public class ReserveRecordService {
          * 选取当前用户，将预约记录表中state状态置为5，recordId= recordId
          */
         reserveRecordMapper.updateStateByReserveRecordId(reserveRecordId, StateEnum.STATE_ARRIVED.getCode());
-        String msg = String.format("【CFMOTO机车文化展厅】 访客到达通知\n" +
-                "您的客人%s已到达，请前往等候。", StringUtils.isBlank(queryReserveRecord.getName()) ? queryReserveRecord.getDepName() : queryReserveRecord.getName());
-        DingFacadeClient.reservePush(msg);
+        /**
+         * 钉钉通知管理员
+         */
+        dingTalkSend(queryReserveRecord);
         return Result.buildSuccessResult();
     }
 
@@ -307,10 +338,6 @@ public class ReserveRecordService {
          * 更新预约记录表的State字段为4，已取消
          */
         reserveRecordMapper.updateStateByReserveRecordId(reserveRecordId, StateEnum.STATE_CANCELLED.getCode());
-        /**
-         * 钉钉发送消息通知
-         */
-        String name = StringUtils.isBlank(reserveRecord.getName()) ? reserveRecord.getDepName() : reserveRecord.getName();
 
         String timeStr;
         try {
@@ -319,10 +346,10 @@ public class ReserveRecordService {
             log.error("parse date error:{}", e);
             return Result.buildErrorResult();
         }
-        String msg = String.format("【CFMOTO机车文化展厅】取消预约通知\n" +
-                "您有一条预约已取消：\n" +
-                "%s已取消%s的参观预约，请及时处理！", name, timeStr);
-        DingFacadeClient.reservePush(msg);
+        /**
+         * 钉钉发送消息通知
+         */
+        dingTalkSend(StringUtils.isBlank(reserveRecord.getName()) ? reserveRecord.getDepName() : reserveRecord.getName(), timeStr);
         return Result.buildSuccessResult();
     }
 

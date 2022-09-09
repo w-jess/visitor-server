@@ -122,20 +122,13 @@ public class ReserveController {
         return Result.buildSuccessResult(reserveValidDateResps);
     }
 
-    @PostMapping(value = "/select/time")
-    @ApiOperation(value = "个人获取可选择时间", notes = "个人获取可选择时间")
-    public Result<List<ReserveValidTimeResp>> getValidateTime(@RequestBody ReserveTimeSelectReq param) {
-        List<ReserveValidTimeBO> validateTime = reserveRecordService.getValidateTime(param.getReserveDate());
-        List<ReserveValidTimeResp> reserveValidTimeResps = BeanConvertorUtils.copyList(validateTime, ReserveValidTimeResp.class);
-        return Result.buildSuccessResult(reserveValidTimeResps);
-    }
-
     @PostMapping(value = "/records")
     @ApiOperation(value = "获取预约记录", notes = "获取预约记录")
     public Result<PageResponse<ReserveRecordResp>> getReserveRecords(@RequestBody ReserveReq param) {
         /**
          * 根据预约时间段来设置状态并展示
          */
+        // TODO:optstat有问题,有的为null,不过好像是对的 ， rectime有问题
         param.setUserId(getUser().getUserId());
         ReserveRecordDTO reserveRecordDTO = new ReserveRecordDTO();
         BeanConvertorUtils.copy(param, reserveRecordDTO);

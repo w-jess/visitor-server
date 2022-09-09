@@ -13,6 +13,8 @@ public class ReserveRecordResp {
 
 	private String recTime;
 
+	private String reserveTime;
+
 	private String name;
 
 	private String tel;
