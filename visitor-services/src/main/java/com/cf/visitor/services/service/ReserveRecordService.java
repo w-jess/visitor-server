@@ -89,15 +89,10 @@ public class ReserveRecordService {
              */
             smsSend(phone);
         }
-
-        String timeStr;
-        try {
-            timeStr = DateFormatUtils.format(DateUtils.parseDate(DateFormatUtils.format(param.getReserveDate(), "yyyy-MM-dd") + " " + param.getReserveTime().split("-")[0], "yyyy-MM-dd HH:mm"), "MM月dd日 HH时mm分");
-        } catch (ParseException e) {
-            log.error("parse date error:{}", e);
-            return Result.buildErrorResult();
-        }
-        dingTalkSend(StringUtils.isBlank(param.getName()) ? param.getDepName() : param.getName(), timeStr, phone);
+        /**
+         * 钉钉通知
+         */
+        dingTalkSend(param, StringUtils.isBlank(param.getName()) ? param.getDepName() : param.getName(), phone);
         return Result.buildSuccessResult();
     }
 
@@ -106,7 +101,14 @@ public class ReserveRecordService {
         SmsUtil.sendSms(sms.getExtno(), sms.getAccount(), sms.getPassword(), phone, "【CFMOTO机车文化展厅】您好！您已预约成功，点击小程序了解详情。请按预约时间准时前往，CFMOTO期待您的到来！温馨提示：如不能按时到达请提前取消预约");
     }
 
-    private void dingTalkSend(String name, String timeStr, String phone) {
+    // 钉钉通知
+    private void dingTalkSend(ReserveRecordDTO param, String name, String phone) {
+        String timeStr = "";
+        try {
+            timeStr = DateFormatUtils.format(DateUtils.parseDate(DateFormatUtils.format(param.getReserveDate(), "yyyy-MM-dd") + " " + param.getReserveTime().split("-")[0], "yyyy-MM-dd HH:mm"), "MM月dd日 HH时mm分");
+        } catch (ParseException e) {
+            log.error("parse date error:{}", e);
+        }
         String msg = String.format("【CFMOTO机车文化展厅】预约通知 \n" +
                 "您有新的预约申请，请点击查看%s提交申请，\n" +
                 "预约时间%s，\n" +
@@ -121,7 +123,13 @@ public class ReserveRecordService {
         DingFacadeClient.reservePush(msg);
     }
 
-    private void dingTalkSend(String name, String timeStr) {
+    private void dingTalkSend(ReserveRecordPO reserveRecord, String name) {
+        String timeStr = "";
+        try {
+            timeStr = DateFormatUtils.format(DateUtils.parseDate(DateFormatUtils.format(reserveRecord.getReserveDate(), "yyyy-MM-dd") + " " + reserveRecord.getReserveTime().split("-")[0], "yyyy-MM-dd HH:mm"), "MM月dd日 HH时mm分");
+        } catch (ParseException e) {
+            log.error("parse date error:{}", e);
+        }
         String msg = String.format("【CFMOTO机车文化展厅】取消预约通知\n" +
                 "您有一条预约已取消：\n" +
                 "%s已取消%s的参观预约，请及时处理！", name, timeStr);
@@ -339,17 +347,10 @@ public class ReserveRecordService {
          */
         reserveRecordMapper.updateStateByReserveRecordId(reserveRecordId, StateEnum.STATE_CANCELLED.getCode());
 
-        String timeStr;
-        try {
-            timeStr = DateFormatUtils.format(DateUtils.parseDate(DateFormatUtils.format(reserveRecord.getReserveDate(), "yyyy-MM-dd") + " " + reserveRecord.getReserveTime().split("-")[0], "yyyy-MM-dd HH:mm"), "MM月dd日 HH时mm分");
-        } catch (ParseException e) {
-            log.error("parse date error:{}", e);
-            return Result.buildErrorResult();
-        }
         /**
          * 钉钉发送消息通知
          */
-        dingTalkSend(StringUtils.isBlank(reserveRecord.getName()) ? reserveRecord.getDepName() : reserveRecord.getName(), timeStr);
+        dingTalkSend(reserveRecord, StringUtils.isBlank(reserveRecord.getName()) ? reserveRecord.getDepName() : reserveRecord.getName());
         return Result.buildSuccessResult();
     }
 

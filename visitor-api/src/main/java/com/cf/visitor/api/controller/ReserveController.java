@@ -128,7 +128,6 @@ public class ReserveController {
         /**
          * 根据预约时间段来设置状态并展示
          */
-        // TODO:optstat有问题,有的为null,不过好像是对的 ， rectime有问题
         param.setUserId(getUser().getUserId());
         ReserveRecordDTO reserveRecordDTO = new ReserveRecordDTO();
         BeanConvertorUtils.copy(param, reserveRecordDTO);

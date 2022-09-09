@@ -19,7 +19,7 @@
         select
         <include refid="Base_Column_List" />
         from reserve_rule_config
-        where rule_date>= CURDATE()
+        where rule_date> CURDATE()
         order by rule_date desc
     </select>
 
