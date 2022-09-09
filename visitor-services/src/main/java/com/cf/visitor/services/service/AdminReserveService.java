@@ -8,7 +8,6 @@ import com.cf.support.result.Result;
 import com.cf.support.utils.BeanConvertorUtils;
 import com.cf.support.utils.CFDateUtils;
 import com.cf.uip.facade.bo.ReserveRecordBO;
-import com.cf.uip.facade.bo.ReserveRecordDateBO;
 import com.cf.uip.facade.bo.ReserveRuleConfigBO;
 import com.cf.uip.facade.bo.ReserveRuleDateBO;
 import com.cf.uip.facade.dto.ReserveOptDTO;
@@ -250,20 +249,19 @@ public class AdminReserveService {
         return Result.buildSuccessResult();
     }
 
-    public void Calendar() throws Exception {
+    public void createCalendars() throws Exception {
         String format = DateFormatUtils.format(new Date(), "yyyy-MM-dd");
         Date date = DateUtils.parseDate(format, "yyyy-MM-dd");
         ReserveRecordPO reserveRecordPO = new ReserveRecordPO();
         reserveRecordPO.setReserveDate(date);
         reserveRecordPO.setState(StateEnum.STATE_PASSED.getCode());
         List<ReserveRecordPO> reserveRecordPOS = reserveRecordPOMapper.selectByDateSelective(reserveRecordPO);
-        List<ReserveRecordDateBO> recordDateBOS = BeanConvertorUtils.copyList(reserveRecordPOS, ReserveRecordDateBO.class);
-        for (ReserveRecordDateBO recordDateBO : recordDateBOS) {
-            String[] times = recordDateBO.getReserveTime().split("-");
+        for (ReserveRecordPO recordPO : reserveRecordPOS) {
+            String[] times = recordPO.getReserveTime().split("-");
             Date startDate = DateUtils.parseDate(format + times[0], "yyyy-MM-ddHH:mm");
             Date endDate = DateUtils.parseDate(format + times[1], "yyyy-MM-ddHH:mm");
-            String type = TypeEnum.getName(recordDateBO.getType());
-            String title = "线上预约参展访客：【" + type + "】 " + recordDateBO.getRecBusiness() + " 共" + recordDateBO.getRecNumber() + "个人";
+            String type = TypeEnum.getName(recordPO.getType());
+            String title = "线上预约参展访客：【" + type + "】 " + recordPO.getRecBusiness() + " 共" + recordPO.getRecNumber() + "个人";
             String desc = title + "通过线上访客系统预约参观展厅";
             DingFacadeClient.createCalendars(userId, title, desc, startDate, endDate);
         }

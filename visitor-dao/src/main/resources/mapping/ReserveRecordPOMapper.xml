@@ -92,16 +92,6 @@
     from reserve_record
     where reserve_record_id = #{reserveRecordId,jdbcType=BIGINT}
   </select>
-  <select id="queryTimeByDate" resultMap="BaseResultMap">
-    select
-    <include refid="Base_Column_List"/>
-    from reserve_record
-    <where>
-      <if test="reserveDate!=null">
-        reserve_date= #{reserveDate}
-      </if>
-    </where>
-  </select>
   <select id="selectBySelective" resultMap="BaseResultMap">
     select
     <include refid="Base_Column_List"/>

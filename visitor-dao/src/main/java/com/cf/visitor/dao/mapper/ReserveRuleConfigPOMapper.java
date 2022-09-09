@@ -16,13 +16,9 @@ public interface ReserveRuleConfigPOMapper {
 
     int deleteList(@Param("list") List<Long> list);
 
-    int countByDate(@Param("ruleDate") Date ruleDate);
-
     List<ReserveRuleConfigPO> getRuleRecordsByDate(@Param("ruleDate") Date ruleDate);
 
     List<Long> getIdsByDate(@Param("ruleDate") Date ruleDate);
-
-    List<ReserveRuleConfigPO> getRuleRecordsByIds(@Param("list") List<Long> list);
 
     ReserveRuleConfigPO selectByPrimaryKey(@Param("reserveRuleConfigId") Long reserveRuleConfigId);
 

@@ -168,7 +168,9 @@ public class ReserveRecordService {
 
     public List<ReserveValidTimeBO> getValidateTime(Date reserveDate) {
         List<ReserveRuleConfigPO> reserveRulePOS = reserveRuleMapper.queryTimeByDate(reserveDate);
-        List<ReserveRecordPO> reserveRecordPOS = reserveRecordMapper.queryTimeByDate(reserveDate);
+        ReserveRecordPO recordPO = new ReserveRecordPO();
+        recordPO.setReserveDate(reserveDate);
+        List<ReserveRecordPO> reserveRecordPOS = reserveRecordMapper.selectByDateSelective(recordPO);
         HashMap<String, Integer> map = new HashMap<>();
         for (ReserveRecordPO reserveRecordPO : reserveRecordPOS) {
             String reserveTime = DateFormatUtils.format(reserveRecordPO.getReserveDate(), "yyyy-MM-dd") + " " + reserveRecordPO.getReserveTime();
