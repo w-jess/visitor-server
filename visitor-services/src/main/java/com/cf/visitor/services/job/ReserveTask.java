@@ -63,20 +63,16 @@ public class ReserveTask {
         try {
             String traceId = UUID.randomUUID().toString().replaceAll("-", "").toUpperCase();
             MDC.put(traceId, traceId);
-            if ("test".equals(profiles)) {
-                long tm = System.currentTimeMillis();
-                log.info("dingtalkExportStart");
-                DingFacadeClient.reservePush("【CFMOTO机车文化展厅】请点击查看次日接待详情 https://192.168.1.116/#/audit/index");
-                log.info("dingtalkExportEnd,rt={}", (System.currentTimeMillis() - tm));
-            } else if ("prod".equals(profiles)) {
-                long tm = System.currentTimeMillis();
-                log.info("dingtalkExportStart");
+
+            String url = "https://192.168.1.116/#/audit/index";
+            if ("prod".equals(profiles)) {
                 //TODO 生产环境链接
-                DingFacadeClient.reservePush("【CFMOTO机车文化展厅】请点击查看次日接待详情");
-                log.info("dingtalkExportEnd,rt={}", (System.currentTimeMillis() - tm));
-            } else {
-                return;
+                url = "";
             }
+            long tm = System.currentTimeMillis();
+            log.info("dingtalkExportStart");
+            DingFacadeClient.reservePush("【CFMOTO机车文化展厅】请点击查看次日接待详情 " + url);
+            log.info("dingtalkExportEnd,rt={}", (System.currentTimeMillis() - tm));
         } catch (Exception e) {
             log.error("dingtalkExportErr", e);
             DingAlarmUtils.alarmException("dingtalkExportErr" + e.getMessage());
