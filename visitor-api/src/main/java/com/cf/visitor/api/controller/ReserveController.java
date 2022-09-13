@@ -55,9 +55,9 @@ public class ReserveController {
     @PostMapping(value = "/commit")
     @ApiOperation(value = "预约提交接口", notes = "预约提交接口")
     public Result commit(@RequestBody ReserveRecordReq param) {
-        //联系方式, 人数只能输入数字,人数校验
+        //联系方式, 人数只能输入数字, 这里联系方式为空也不会报错，因为不同类型不一样
         Pattern regPattern = Pattern.compile("[0-9]*");
-        if (!regPattern.matcher(param.getTel()).matches() || !regPattern.matcher(param.getDepTel()).matches() || !regPattern.matcher(Strings.isBlank(param.getRecNumber() == null ? "" : param.getRecNumber().toString()) ? "1" : param.getRecNumber().toString()).matches() || param.getRecNumber() > 10000) {
+        if (!regPattern.matcher(param.getTel()).matches() || !regPattern.matcher(Strings.isBlank(param.getRecNumber() == null ? "" : param.getRecNumber().toString()) ? "1" : param.getRecNumber().toString()).matches()) {
             return Result.buildResult(BizResultCodeEnum.PARAM_ERROR);
         }
 
@@ -71,16 +71,17 @@ public class ReserveController {
         // 1.个人
         if (type == TypeEnum.TYPE_PERSONAL.getCode()) {
             // 访客姓名，联系方式，性别，身份证号，参观日期，参观时间,
-            if (StringUtils.isBlank(param.getName()) || StringUtils.isBlank(param.getTel()) || param.getIdNo().length() != 18 || StringUtils.isBlank(String.valueOf(param.getSex())) || param.getName().length() > 20 || (param.getSex() != 2 && param.getSex() != 1)) {
+            Pattern singleIdNoReg = Pattern.compile("^[1-9]\\d{5}(18|19|([23]\\d))\\d{2}((0[1-9])|(10|11|12))(([0-2][1-9])|10|20|30|31)\\d{3}[0-9Xx]$");
+            if (StringUtils.isBlank(param.getName()) || StringUtils.isBlank(param.getTel()) || param.getIdNo().length() != 18 || StringUtils.isBlank(String.valueOf(param.getSex())) || param.getName().length() > 20 || (param.getSex() != 2 && param.getSex() != 1) || param.getRecNumber() != 1 || !singleIdNoReg.matcher(param.getIdNo()).matches()) {
                 // 参数校验 失败
                 return Result.buildResult(BizResultCodeEnum.PARAM_ERROR);
             }
         }
 
-        // 不是个人的时候判断
+        // 不是个人的时候进行字段长度合法性校验
         if (param.getType() != 1) {
             // 统一判断对接人姓名长度,描述长度
-            if ((StringUtils.isNotBlank(param.getDepName()) && param.getDepName().length() > 20) || StringUtils.isBlank(String.valueOf(param.getRecDesc())) || param.getRecDesc().length() > 100 || param.getRecBusiness().length() > 50 || param.getDepartment().length() > 20 || param.getName().length() > 20 || param.getSpecialReq().length() > 100 || param.getRecWelcome().length() > 50) {
+            if ((StringUtils.isNotBlank(param.getDepName()) && param.getDepName().length() > 20) || StringUtils.isBlank(String.valueOf(param.getRecDesc())) || param.getRecDesc().length() > 100 || param.getRecBusiness().length() > 50 || param.getDepartment().length() > 20 || param.getName().length() > 20 || param.getSpecialReq().length() > 100 || param.getRecWelcome().length() > 50 || param.getRecNumber() > 10000 || !regPattern.matcher(param.getDepTel()).matches()) {
                 return Result.buildResult(BizResultCodeEnum.PARAM_ERROR);
             }
         }
