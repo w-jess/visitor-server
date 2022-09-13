@@ -7,15 +7,27 @@ public enum StateEnum {
     STATE_CANCELLED(4, "已取消"),
     STATE_ARRIVED(5, "已到达"),
     STATE_EVALUATED(6, "已评价");
-    private Integer index;
+    private Integer code;
     private String name;
 
-    StateEnum(Integer index, String name) {
-        this.index = index;
+    StateEnum(Integer code, String name) {
+        this.code = code;
         this.name = name;
     }
 
-    public int getCode() {
-        return index;
+    public Integer getCode() {
+        return code;
+    }
+
+    public void setCode(Integer code) {
+        this.code = code;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 }

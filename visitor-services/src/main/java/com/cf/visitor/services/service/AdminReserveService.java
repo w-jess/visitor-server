@@ -44,14 +44,13 @@ public class AdminReserveService {
     private String userId;
 
     public Boolean isInState(Integer state) {
-        List<Integer> stateList = new ArrayList();
-        stateList.add(StateEnum.STATE_UNREVIEWED.getCode());
-        stateList.add(StateEnum.STATE_PASSED.getCode());
-        stateList.add(StateEnum.STATE_REJECTED.getCode());
-        stateList.add(StateEnum.STATE_CANCELLED.getCode());
-        stateList.add(StateEnum.STATE_ARRIVED.getCode());
-        stateList.add(StateEnum.STATE_EVALUATED.getCode());
-        return stateList.contains(state);
+        StateEnum[] stateEnums = StateEnum.values();
+        for (StateEnum stateEnum : stateEnums) {
+            if (stateEnum.getCode().equals(state)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public PageResponse<ReserveRecordBO> pageRecord(ReserveRecDTO param) {
