@@ -78,10 +78,11 @@ public class AdminReserveController {
             //导出数据 来访者姓名/对接人姓名
             String name = item.getName();
             String depName = item.getDepName();
+            if (StringUtils.isNotBlank(name) && StringUtils.isNotBlank(depName)) {
+                name = name + "/" + depName;
+            }
             if (StringUtils.isBlank(name)) {
                 name = depName;
-            } else if (!StringUtils.isBlank(depName)) {
-                name = name + "/" + depName;
             }
             exportItem.setName(name);
 
