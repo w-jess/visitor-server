@@ -52,6 +52,9 @@ public class AdminReserveController {
     public Result<PageResponse<ReserveRecordResp>> pageRecord(@RequestBody ReserveRecReq param) {
         ReserveRecDTO dto = new ReserveRecDTO();
         BeanConvertorUtils.copy(param, dto);
+        if (!adminReserveService.isInState(dto.getState())) {
+            return Result.buildErrorResult("状态不匹配，无法查询");
+        }
         PageResponse<ReserveRecordBO> result = adminReserveService.pageRecord(dto);
         List<ReserveRecordResp> reserveRecordResp = BeanConvertorUtils.copyList(result.getList(), ReserveRecordResp.class);
         return Result.buildSuccessResult(new PageResponse(reserveRecordResp, result.getPageNo(), result.getTotal(), result.getPageSize()));
@@ -74,10 +77,11 @@ public class AdminReserveController {
 
             //导出数据 来访者姓名/对接人姓名
             String name = item.getName();
+            String depName = item.getDepName();
             if (StringUtils.isBlank(name)) {
-                name = item.getDepName();
-            } else {
-                name = name + "/" + item.getDepName();
+                name = depName;
+            } else if (!StringUtils.isBlank(depName)) {
+                name = name + "/" + depName;
             }
             exportItem.setName(name);
 

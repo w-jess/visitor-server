@@ -40,7 +40,15 @@ public enum BizResultCodeEnum implements ResultCode {
     CANNOT_CANCEL_BEFORE_REVERSED_TIME(103006, "预约时间之前才能取消"),
     CANNOT_ARRIVE_AFTER_RESERVE_TIME(103007, "预约时间之后无法点击已到达"),
 
-    ;
+    /* 104 后台操作类*/
+    NO_RECORD(104001, "该条记录不存在"),
+    STATE_MISMATCH(104002, "状态不匹配，无法操作"),
+    REASON_NOT_NULL(104003, "拒绝原因不能为空"),
+    INVALID_OPERATION(104004, "非法操作"),
+    DELETE_HAVE_RECORD(104005, "删除的配置中已有预约记录"),
+    MAX_SIX_ONCE(104006, "一天最多配置6个时间段"),
+    RECORD_CONFLICTS(104007, "修改配置与预约记录有冲突"),
+    PERIOD_OVERLAP(104008, "新增配置时间段有重合");
 
     BizResultCodeEnum(int resultCode, String resultMsg) {
         this.code = resultCode;

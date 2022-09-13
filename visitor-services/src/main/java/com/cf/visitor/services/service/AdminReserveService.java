@@ -13,6 +13,7 @@ import com.cf.uip.facade.bo.ReserveRuleDateBO;
 import com.cf.uip.facade.dto.ReserveOptDTO;
 import com.cf.uip.facade.dto.ReserveRecDTO;
 import com.cf.uip.facade.dto.ReserveRuleAddDTO;
+import com.cf.uip.facade.enums.BizResultCodeEnum;
 import com.cf.uip.facade.enums.StateEnum;
 import com.cf.uip.facade.enums.TypeEnum;
 import com.cf.visitor.dao.mapper.ReserveRecordPOMapper;
@@ -41,6 +42,17 @@ public class AdminReserveService {
 
     @Value("${dingCalendar.userId}")
     private String userId;
+
+    public Boolean isInState(Integer state) {
+        List<Integer> stateList = new ArrayList();
+        stateList.add(StateEnum.STATE_UNREVIEWED.getCode());
+        stateList.add(StateEnum.STATE_PASSED.getCode());
+        stateList.add(StateEnum.STATE_REJECTED.getCode());
+        stateList.add(StateEnum.STATE_CANCELLED.getCode());
+        stateList.add(StateEnum.STATE_ARRIVED.getCode());
+        stateList.add(StateEnum.STATE_EVALUATED.getCode());
+        return stateList.contains(state);
+    }
 
     public PageResponse<ReserveRecordBO> pageRecord(ReserveRecDTO param) {
         ReserveRecordPO recordPO = new ReserveRecordPO();
@@ -78,7 +90,7 @@ public class AdminReserveService {
         Long id = reserveRecordPO.getReserveRecordId();
         ReserveRecordPO recordPO = reserveRecordPOMapper.selectByPrimaryKey(id);
         if (recordPO == null) {
-            return Result.buildErrorResult("该条记录不存在");
+            return Result.buildErrorResult(BizResultCodeEnum.NO_RECORD.getMsg());
         }
         Integer state = recordPO.getState();
         Integer optState = reserveRecordPO.getState();
@@ -86,24 +98,24 @@ public class AdminReserveService {
         if (optState == StateEnum.STATE_REJECTED.getCode()) {
             //取消操作
             if (type != TypeEnum.TYPE_PERSONAL.getCode() || state != StateEnum.STATE_PASSED.getCode()) {
-                return Result.buildErrorResult("状态不匹配，无法操作");
+                return Result.buildErrorResult(BizResultCodeEnum.STATE_MISMATCH.getMsg());
             }
         } else if (optState == StateEnum.STATE_PASSED.getCode()) {
             //通过操作
             if (type == TypeEnum.TYPE_PERSONAL.getCode() || state != StateEnum.STATE_UNREVIEWED.getCode()) {
-                return Result.buildErrorResult("状态不匹配，无法操作");
+                return Result.buildErrorResult(BizResultCodeEnum.STATE_MISMATCH.getMsg());
             }
         } else if (optState == StateEnum.STATE_REJECTED.getCode()) {
             //拒绝操作
             if (type == TypeEnum.TYPE_PERSONAL.getCode() || state != StateEnum.STATE_UNREVIEWED.getCode()) {
-                return Result.buildErrorResult("状态不匹配，无法操作");
+                return Result.buildErrorResult(BizResultCodeEnum.STATE_MISMATCH.getMsg());
             }
             if (StringUtils.isBlank(reserveRecordPO.getReason())) {
-                return Result.buildErrorResult("拒绝原因不能为空");
+                return Result.buildErrorResult(BizResultCodeEnum.REASON_NOT_NULL.getMsg());
             }
         } else {
             // 接口不支持的操作
-            return Result.buildErrorResult("非法操作");
+            return Result.buildErrorResult(BizResultCodeEnum.INVALID_OPERATION.getMsg());
         }
 
         reserveRecordPOMapper.updateByPrimaryKeySelective(reserveRecordPO);
@@ -140,7 +152,7 @@ public class AdminReserveService {
     public Result checkConfig(Long reserveRuleConfigId) {
         ReserveRuleConfigPO ruleConfig = reserveRuleConfigPOMapper.selectByPrimaryKey(reserveRuleConfigId);
         if (ruleConfig == null) {
-            return Result.buildErrorResult("该条记录不存在");
+            return Result.buildErrorResult(BizResultCodeEnum.NO_RECORD.getMsg());
         }
 
         ReserveRecordPO reserveRecordPO = new ReserveRecordPO();
@@ -164,7 +176,7 @@ public class AdminReserveService {
         String startTime = date + " " + ruleConfig.getRuleStartTm();
         String endTime = date + " " + ruleConfig.getRuleEndTm();
         if (!CFDateUtils.isNormal(startTime, endTime, mapList)) {
-            return Result.buildErrorResult("删除的配置中已有预约记录");
+            return Result.buildErrorResult(BizResultCodeEnum.DELETE_HAVE_RECORD.getMsg());
         }
         return Result.buildSuccessResult();
     }
@@ -172,7 +184,7 @@ public class AdminReserveService {
     @Transactional
     public Result saveConfig(Date ruleDate, List<ReserveRuleAddDTO> saveListParams) {
         if (saveListParams.size() > 6) {
-            return Result.buildErrorResult("一天最多配置6个时间段");
+            return Result.buildErrorResult(BizResultCodeEnum.MAX_SIX_ONCE.getMsg());
         }
         List<ReserveRuleConfigPO> addList = new ArrayList();
         List<ReserveRuleConfigPO> updateList = new ArrayList();
@@ -221,7 +233,7 @@ public class AdminReserveService {
                 String startTime = date + " " + updatePO.getRuleStartTm();
                 String endTime = date + " " + updatePO.getRuleEndTm();
                 if (!CFDateUtils.isNormal(startTime, endTime, mapList)) {
-                    throw new BusinessException("修改配置与预约记录有冲突");
+                    throw new BusinessException(BizResultCodeEnum.RECORD_CONFLICTS.getMsg());
                 }
             }
             reserveRuleConfigPOMapper.updateRecords(updateList);
@@ -241,7 +253,7 @@ public class AdminReserveService {
                 String startTime = date + " " + addPO.getRuleStartTm();
                 String endTime = date + " " + addPO.getRuleEndTm();
                 if (!CFDateUtils.isNormal(startTime, endTime, mapArrayList)) {
-                    throw new BusinessException("新增配置时间段有重合");
+                    throw new BusinessException(BizResultCodeEnum.PERIOD_OVERLAP.getMsg());
                 }
             }
             reserveRuleConfigPOMapper.insertList(addList);

@@ -63,11 +63,12 @@ public class ReserveTask {
         try {
             String traceId = UUID.randomUUID().toString().replaceAll("-", "").toUpperCase();
             MDC.put(traceId, traceId);
-
+            if (!"prod".equals(profiles)) {
+                return;
+            }
             long tm = System.currentTimeMillis();
             log.info("dingtalkExportStart");
-            //TODO 环境判断，点击查看链接跳转
-            DingFacadeClient.reservePush("【CFMOTO机车文化展厅】请点击前往查看次日接待详情");
+            DingFacadeClient.reservePush("【CFMOTO机车文化展厅】请点击查看次日接待详情 https://192.168.1.116/#/audit/index");
             log.info("dingtalkExportEnd,rt={}", (System.currentTimeMillis() - tm));
         } catch (Exception e) {
             log.error("dingtalkExportErr", e);
