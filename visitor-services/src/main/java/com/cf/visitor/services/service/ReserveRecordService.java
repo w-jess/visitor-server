@@ -158,8 +158,8 @@ public class ReserveRecordService {
             if (validateTimeList.isEmpty()) {
                 continue;
             }
-            reserveValidDateBO.setReserveDate(ruleDate);
-            reserveValidDateBO.setDateStr(DateFormatUtils.format(ruleDate, "yyyy-MM-dd"));
+            reserveValidDateBO.setValue(ruleDate);
+            reserveValidDateBO.setText(DateFormatUtils.format(ruleDate, "yyyy-MM-dd"));
             reserveValidDateBO.setChildren(validateTimeList);
             dates.add(reserveValidDateBO);
         }

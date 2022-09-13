@@ -23,7 +23,7 @@ import java.util.List;
  */
 @Data
 public class ReserveValidDateBO {
-    private String dateStr;
-    private Date reserveDate;
+    private String text;
+    private Date value;
     private List<ReserveValidTimeBO> children;
 }

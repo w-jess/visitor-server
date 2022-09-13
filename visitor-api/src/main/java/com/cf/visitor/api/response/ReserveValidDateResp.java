@@ -7,7 +7,7 @@ import java.util.List;
 
 @Data
 public class ReserveValidDateResp {
-    private String dateStr;
-    private Date reserveDate;
+    private String text;
+    private Date value;
     private List<ReserveValidTimeResp> children;
 }
