@@ -94,10 +94,10 @@ public class AdminReserveService {
         }
         Integer state = recordPO.getState();
         Integer optState = reserveRecordPO.getState();
-        Integer type = reserveRecordPO.getType();
-        if (optState == StateEnum.STATE_REJECTED.getCode()) {
+        Integer type = recordPO.getType();
+        if (optState == StateEnum.STATE_CANCELLED.getCode()) {
             //取消操作
-            if (type != TypeEnum.TYPE_PERSONAL.getCode() || state != StateEnum.STATE_PASSED.getCode()) {
+            if (state != StateEnum.STATE_PASSED.getCode()) {
                 return Result.buildErrorResult(BizResultCodeEnum.STATE_MISMATCH.getMsg());
             }
         } else if (optState == StateEnum.STATE_PASSED.getCode()) {
