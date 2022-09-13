@@ -55,9 +55,9 @@ public class ReserveController {
     @PostMapping(value = "/commit")
     @ApiOperation(value = "预约提交接口", notes = "预约提交接口")
     public Result commit(@RequestBody ReserveRecordReq param) {
-        //联系方式, 人数只能输入数字
+        //联系方式, 人数只能输入数字,人数校验
         Pattern regPattern = Pattern.compile("[0-9]*");
-        if (!regPattern.matcher(param.getTel()).matches() || !regPattern.matcher(param.getDepTel()).matches() || !regPattern.matcher(Strings.isBlank(param.getRecNumber() == null ? "" : param.getRecNumber().toString()) ? "1" : param.getRecNumber().toString()).matches()) {
+        if (!regPattern.matcher(param.getTel()).matches() || !regPattern.matcher(param.getDepTel()).matches() || !regPattern.matcher(Strings.isBlank(param.getRecNumber() == null ? "" : param.getRecNumber().toString()) ? "1" : param.getRecNumber().toString()).matches() || param.getRecNumber() > 10000) {
             return Result.buildResult(BizResultCodeEnum.PARAM_ERROR);
         }
 
