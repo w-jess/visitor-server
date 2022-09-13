@@ -9,7 +9,6 @@ import com.cf.support.utils.BeanConvertorUtils;
 import com.cf.support.utils.PhoneCheckUtil;
 import com.cf.uip.facade.bo.ReserveRecordBO;
 import com.cf.uip.facade.bo.ReserveValidDateBO;
-import com.cf.uip.facade.bo.ReserveValidTimeBO;
 import com.cf.uip.facade.dto.ReserveEvaluateDTO;
 import com.cf.uip.facade.dto.ReserveRecordDTO;
 import com.cf.uip.facade.enums.BizResultCodeEnum;
@@ -17,14 +16,13 @@ import com.cf.uip.facade.enums.TypeEnum;
 import com.cf.visitor.api.request.ReserveEvaluateReq;
 import com.cf.visitor.api.request.ReserveRecordReq;
 import com.cf.visitor.api.request.ReserveReq;
-import com.cf.visitor.api.request.ReserveTimeSelectReq;
 import com.cf.visitor.api.response.ReserveRecordResp;
 import com.cf.visitor.api.response.ReserveValidDateResp;
-import com.cf.visitor.api.response.ReserveValidTimeResp;
 import com.cf.visitor.services.service.ReserveRecordService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.logging.log4j.util.Strings;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,6 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import java.util.*;
+import java.util.regex.Pattern;
 
 /**
  * @author weihui
@@ -56,7 +55,13 @@ public class ReserveController {
     @PostMapping(value = "/commit")
     @ApiOperation(value = "预约提交接口", notes = "预约提交接口")
     public Result commit(@RequestBody ReserveRecordReq param) {
-        if (StringUtils.isBlank(param.getReserveTime()) || StringUtils.isBlank(param.getReserveDate().toString()) || param.getRecNumber() <= 0 || param.getType() > 6 || param.getType() <= 0 || !PhoneCheckUtil.isPhoneLegal(param.getTel() == null ? param.getDepTel() : param.getTel())) {
+        //联系方式, 人数只能输入数字
+        Pattern regPattern = Pattern.compile("[0-9]*");
+        if (!regPattern.matcher(Strings.isBlank(param.getTel()) ? param.getDepTel() : param.getTel()).matches() || !regPattern.matcher(Strings.isBlank(param.getName()) ? param.getDepName() : param.getName()).matches()) {
+            return Result.buildResult(BizResultCodeEnum.PARAM_ERROR);
+        }
+
+        if (StringUtils.isBlank(param.getReserveTime()) || StringUtils.isBlank(param.getReserveDate().toString()) || param.getRecNumber() <= 0 || param.getType() > 6 || param.getType() <= 0 || !PhoneCheckUtil.isPhoneLegal(Strings.isBlank(param.getTel()) ? param.getDepTel() : param.getTel())) {
             /**
              * 先判断传入的时间,人数是否为空，为空直接返回，校验失败,type 是否合法
              */
@@ -161,6 +166,10 @@ public class ReserveController {
     @PostMapping(value = "/evaluate")
     @ApiOperation(value = "访客评价接口", notes = "访客评价接口")
     public Result evaluate(@RequestBody ReserveEvaluateReq param) {
+        // 评价字数判断
+        if (param.getEvaluateDesc().length() > 255) {
+            return Result.buildResult(BizResultCodeEnum.PARAM_ERROR);
+        }
         param.setUserId(getUser().getUserId());
         ReserveEvaluateDTO reserveEvaluateDTO = new ReserveEvaluateDTO();
         BeanConvertorUtils.copy(param, reserveEvaluateDTO);
