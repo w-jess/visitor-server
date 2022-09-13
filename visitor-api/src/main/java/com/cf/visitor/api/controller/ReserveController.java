@@ -57,11 +57,11 @@ public class ReserveController {
     public Result commit(@RequestBody ReserveRecordReq param) {
         //联系方式, 人数只能输入数字
         Pattern regPattern = Pattern.compile("[0-9]*");
-        if (!regPattern.matcher(Strings.isBlank(param.getTel()) ? param.getDepTel() : param.getTel()).matches() || !regPattern.matcher(Strings.isBlank(param.getName()) ? param.getDepName() : param.getName()).matches()) {
+        if (!regPattern.matcher(Strings.isBlank(param.getTel()) ? param.getDepTel() : param.getTel()).matches() || !regPattern.matcher(Strings.isBlank(param.getRecNumber() == null ? "" : param.getRecNumber().toString()) ? "1" : param.getRecNumber().toString()).matches()) {
             return Result.buildResult(BizResultCodeEnum.PARAM_ERROR);
         }
 
-        if (StringUtils.isBlank(param.getReserveTime()) || StringUtils.isBlank(param.getReserveDate().toString()) || param.getRecNumber() <= 0 || param.getType() > 6 || param.getType() <= 0 || !PhoneCheckUtil.isPhoneLegal(Strings.isBlank(param.getTel()) ? param.getDepTel() : param.getTel())) {
+        if (StringUtils.isBlank(param.getReserveTime()) || StringUtils.isBlank(param.getReserveDate().toString()) || param.getRecNumber() == null || param.getRecNumber() <= 0 || param.getType() > 6 || param.getType() <= 0 || !PhoneCheckUtil.isPhoneLegal(Strings.isBlank(param.getTel()) ? param.getDepTel() : param.getTel())) {
             /**
              * 先判断传入的时间,人数是否为空，为空直接返回，校验失败,type 是否合法
              */
