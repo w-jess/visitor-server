@@ -341,7 +341,7 @@ public class ReserveRecordService {
          * 判断当前状态是否是已通过,或未审核
          */
         ReserveRecordPO reserveRecord = reserveRecordMapper.queryCurrentStateByReserveRecordId(reserveRecordId);
-        if (reserveRecord.getState() != StateEnum.STATE_PASSED.getCode() || reserveRecord.getState() != StateEnum.STATE_UNREVIEWED.getCode()) {
+        if (reserveRecord.getState() != StateEnum.STATE_PASSED.getCode() && reserveRecord.getState() != StateEnum.STATE_UNREVIEWED.getCode()) {
             return Result.buildErrorResult("当前状态已改变，请刷新页面重新操作");
         }
         /**
