@@ -57,7 +57,7 @@ public class ReserveController {
     public Result commit(@RequestBody ReserveRecordReq param) {
         //联系方式, 人数只能输入数字, 这里联系方式为空也不会报错，因为不同类型不一样
         Pattern regPattern = Pattern.compile("[0-9]*");
-        if (!regPattern.matcher(param.getTel()).matches() || !regPattern.matcher(Strings.isBlank(param.getRecNumber() == null ? "" : param.getRecNumber().toString()) ? "1" : param.getRecNumber().toString()).matches()) {
+        if ((param.getTel() != null && !regPattern.matcher(param.getTel()).matches()) || !regPattern.matcher(Strings.isBlank(param.getRecNumber() == null ? "" : param.getRecNumber().toString()) ? "1" : param.getRecNumber().toString()).matches()) {
             return Result.buildResult(BizResultCodeEnum.PARAM_ERROR);
         }
 
@@ -81,7 +81,7 @@ public class ReserveController {
         // 不是个人的时候进行字段长度合法性校验
         if (param.getType() != 1) {
             // 统一判断对接人姓名长度,描述长度
-            if ((StringUtils.isNotBlank(param.getDepName()) && param.getDepName().length() > 20) || StringUtils.isBlank(String.valueOf(param.getRecDesc())) || param.getRecDesc().length() > 100 || param.getRecBusiness().length() > 50 || param.getDepartment().length() > 20 || param.getName().length() > 20 || param.getSpecialReq().length() > 100 || param.getRecWelcome().length() > 50 || param.getRecNumber() > 10000 || !regPattern.matcher(param.getDepTel()).matches()) {
+            if ((StringUtils.isNotBlank(param.getDepName()) && param.getDepName().length() > 20) || StringUtils.isBlank(String.valueOf(param.getRecDesc())) || (param.getRecDesc() != null && param.getRecDesc().length() > 100) || (param.getRecBusiness() != null && param.getRecBusiness().length() > 50) || (param.getDepartment() != null && param.getDepartment().length() > 20) || (param.getName() != null && param.getName().length() > 20) || (param.getSpecialReq() != null && param.getSpecialReq().length() > 100) || (param.getRecWelcome() != null && param.getRecWelcome().length() > 50) || (param.getRecNumber() != null && param.getRecNumber() > 10000) || (param.getDepTel() != null && !regPattern.matcher(param.getDepTel()).matches())) {
                 return Result.buildResult(BizResultCodeEnum.PARAM_ERROR);
             }
         }
