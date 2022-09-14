@@ -43,6 +43,16 @@ public class AdminReserveService {
     @Value("${dingCalendar.userId}")
     private String userId;
 
+    public Boolean isInType(Integer type) {
+        TypeEnum[] typeEnums = TypeEnum.values();
+        for (TypeEnum typeEnum : typeEnums) {
+            if (typeEnum.getCode().equals(type)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public Boolean isInState(Integer state) {
         StateEnum[] stateEnums = StateEnum.values();
         for (StateEnum stateEnum : stateEnums) {

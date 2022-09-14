@@ -52,7 +52,11 @@ public class AdminReserveController {
     public Result<PageResponse<ReserveRecordResp>> pageRecord(@RequestBody ReserveRecReq param) {
         ReserveRecDTO dto = new ReserveRecDTO();
         BeanConvertorUtils.copy(param, dto);
+        Integer type = dto.getType();
         Integer state = dto.getState();
+        if (type != null && !adminReserveService.isInType(type)) {
+            return Result.buildErrorResult("类型不匹配，无法查询");
+        }
         if (state != null && !adminReserveService.isInState(state)) {
             return Result.buildErrorResult("状态不匹配，无法查询");
         }
