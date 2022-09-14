@@ -27,10 +27,11 @@
 	</insert>
 	<delete id="deleteList" parameterType="java.util.List">
 		delete from reserve_rule_config
-		where reserve_rule_config_id in
+		where reserve_rule_config_id in (
 		<foreach collection="list" separator="," item="item">
-			(#{item})
+			#{item}
 		</foreach>
+		)
 	</delete>
 	<select id="getRuleRecordsByDate" resultMap="BaseResultMap">
 		select

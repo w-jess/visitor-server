@@ -7,7 +7,9 @@ public class ReserveRuleDateResp {
 
 	private Long reserveRuleConfigId;
 
-	private String ruleTime;
+	private String ruleStartTm;
+
+	private String ruleEndTm;
 
 	private Integer ruleNumber;
 

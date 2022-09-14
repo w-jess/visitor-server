@@ -172,32 +172,36 @@ public class AdminReserveService {
         return reserveRuleBOS;
     }
 
+    public List<Map<String, String>> getMapList(Date date, String formatDate) {
+        ReserveRecordPO reserveRecordPO = new ReserveRecordPO();
+        reserveRecordPO.setReserveDate(date);
+        reserveRecordPO.setType(TypeEnum.TYPE_PERSONAL.getCode());
+        reserveRecordPO.setState(StateEnum.STATE_CANCELLED.getCode());
+        List<ReserveRecordPO> reserveRecordList = reserveRecordPOMapper.selectBySelective(reserveRecordPO);
+        List<Map<String, String>> mapList = new ArrayList();
+        for (ReserveRecordPO recordPO : reserveRecordList) {
+            Map<String, String> map = new HashMap();
+            String[] split = recordPO.getReserveTime().split("-");
+            String startTime = formatDate + split[0];
+            String endTime = formatDate + split[1];
+            map.put("start", CFDateUtils.formatDate(startTime));
+            map.put("end", CFDateUtils.formatDate(endTime));
+            mapList.add(map);
+        }
+        return mapList;
+    }
+
     public Result checkConfig(Long reserveRuleConfigId) {
         ReserveRuleConfigPO ruleConfig = reserveRuleConfigPOMapper.selectByPrimaryKey(reserveRuleConfigId);
         if (ruleConfig == null) {
             return Result.buildErrorResult(BizResultCodeEnum.NO_RECORD.getMsg());
         }
+        Date date = ruleConfig.getRuleDate();
+        String formatDate = DateFormatUtils.format(date, "yyyy-MM-dd");
 
-        ReserveRecordPO reserveRecordPO = new ReserveRecordPO();
-        reserveRecordPO.setReserveDate(ruleConfig.getRuleDate());
-        reserveRecordPO.setType(TypeEnum.TYPE_PERSONAL.getCode());
-        reserveRecordPO.setState(StateEnum.STATE_CANCELLED.getCode());
-        List<ReserveRecordPO> reserveRecordList = reserveRecordPOMapper.selectBySelective(reserveRecordPO);
-
-        List<Map<String, String>> mapList = new ArrayList();
-        for (ReserveRecordPO recordPO : reserveRecordList) {
-            Map<String, String> map = new HashMap();
-            String[] split = recordPO.getReserveTime().split("-");
-            String date = DateFormatUtils.format(recordPO.getReserveDate(), "yyyy-MM-dd");
-            String startTime = date + split[0];
-            String endTime = date + split[1];
-            map.put("start", CFDateUtils.formatDate(startTime));
-            map.put("end", CFDateUtils.formatDate(endTime));
-            mapList.add(map);
-        }
-        String date = DateFormatUtils.format(ruleConfig.getRuleDate(), "yyyy-MM-dd");
-        String startTime = date + " " + ruleConfig.getRuleStartTm();
-        String endTime = date + " " + ruleConfig.getRuleEndTm();
+        List<Map<String, String>> mapList = getMapList(date, formatDate);
+        String startTime = formatDate + " " + ruleConfig.getRuleStartTm();
+        String endTime = formatDate + " " + ruleConfig.getRuleEndTm();
         if (!CFDateUtils.isNormal(startTime, endTime, mapList)) {
             return Result.buildErrorResult(BizResultCodeEnum.DELETE_HAVE_RECORD.getMsg());
         }
@@ -237,21 +241,7 @@ public class AdminReserveService {
 
         //批量修改操作
         if (updateList != null && !updateList.isEmpty()) {
-            ReserveRecordPO reserveRecordPO = new ReserveRecordPO();
-            reserveRecordPO.setReserveDate(ruleDate);
-            reserveRecordPO.setType(TypeEnum.TYPE_PERSONAL.getCode());
-            reserveRecordPO.setState(StateEnum.STATE_CANCELLED.getCode());
-            List<ReserveRecordPO> recordPOS = reserveRecordPOMapper.selectBySelective(reserveRecordPO);
-            List<Map<String, String>> mapList = new ArrayList();
-            for (ReserveRecordPO recordPO : recordPOS) {
-                Map<String, String> map = new HashMap();
-                String[] split = recordPO.getReserveTime().split("-");
-                String startTime = date + split[0];
-                String endTime = date + split[1];
-                map.put("start", CFDateUtils.formatDate(startTime));
-                map.put("end", CFDateUtils.formatDate(endTime));
-                mapList.add(map);
-            }
+            List<Map<String, String>> mapList = getMapList(ruleDate, date);
             for (ReserveRuleConfigPO updatePO : updateList) {
                 String startTime = date + " " + updatePO.getRuleStartTm();
                 String endTime = date + " " + updatePO.getRuleEndTm();
@@ -278,6 +268,10 @@ public class AdminReserveService {
                 if (!CFDateUtils.isNormal(startTime, endTime, mapArrayList)) {
                     throw new BusinessException(BizResultCodeEnum.PERIOD_OVERLAP.getMsg());
                 }
+                Map<String, String> map = new HashMap<>();
+                map.put("start", CFDateUtils.formatDate(startTime));
+                map.put("end", CFDateUtils.formatDate(endTime));
+                mapArrayList.add(map);
             }
             reserveRuleConfigPOMapper.insertList(addList);
         }
