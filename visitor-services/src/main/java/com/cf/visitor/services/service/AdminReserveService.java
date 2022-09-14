@@ -7,6 +7,7 @@ import com.cf.support.result.PageResponse;
 import com.cf.support.result.Result;
 import com.cf.support.utils.BeanConvertorUtils;
 import com.cf.support.utils.CFDateUtils;
+import com.cf.support.utils.SmsUtil;
 import com.cf.uip.facade.bo.ReserveRecordBO;
 import com.cf.uip.facade.bo.ReserveRuleConfigBO;
 import com.cf.uip.facade.bo.ReserveRuleDateBO;
@@ -21,9 +22,11 @@ import com.cf.visitor.dao.mapper.ReserveRuleConfigPOMapper;
 import com.cf.visitor.dao.po.ReserveRecordPO;
 import com.cf.visitor.dao.po.ReserveRuleConfigPO;
 import com.cf.visitor.services.integration.DingFacadeClient;
+import com.cf.visitor.services.properties.SmsProperties;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
 import org.apache.commons.lang3.time.DateUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +42,9 @@ public class AdminReserveService {
 
     @Resource
     private ReserveRuleConfigPOMapper reserveRuleConfigPOMapper;
+
+    @Autowired
+    private SmsProperties sms;
 
     @Value("${dingCalendar.userId}")
     private String userId;
@@ -104,11 +110,17 @@ public class AdminReserveService {
         Integer state = recordPO.getState();
         Integer optState = reserveRecordPO.getState();
         Integer type = recordPO.getType();
+        String phone = recordPO.getDepTel();
+        String content = "您好！您已预约成功，点击小程序了解详情。请按预约时间准时前往，CFMOTO期待您的到来！温馨提示：如不能按时到达请提前取消预约。(CFMOTO机车文化展厅)";
         if (optState == StateEnum.STATE_CANCELLED.getCode()) {
             //取消操作
             if (state != StateEnum.STATE_PASSED.getCode()) {
                 return Result.buildErrorResult(BizResultCodeEnum.STATE_MISMATCH.getMsg());
             }
+            if (type == TypeEnum.TYPE_PERSONAL.getCode()) {
+                phone = recordPO.getTel();
+            }
+            content = "您好！非常抱歉您的申请已被取消，稍后管理员将电话与您沟通，给您带来不便敬请谅解！(CFMOTO机车文化展厅)";
         } else if (optState == StateEnum.STATE_PASSED.getCode()) {
             //通过操作
             if (type == TypeEnum.TYPE_PERSONAL.getCode() || state != StateEnum.STATE_UNREVIEWED.getCode()) {
@@ -122,12 +134,14 @@ public class AdminReserveService {
             if (StringUtils.isBlank(reserveRecordPO.getReason())) {
                 return Result.buildErrorResult(BizResultCodeEnum.REASON_NOT_NULL.getMsg());
             }
+            content = reserveRecordPO.getReason() + " (CFMOTO机车文化展厅)";
         } else {
             // 接口不支持的操作
             return Result.buildErrorResult(BizResultCodeEnum.INVALID_OPERATION.getMsg());
         }
 
         reserveRecordPOMapper.updateByPrimaryKeySelective(reserveRecordPO);
+        SmsUtil.sendSms(sms.getExtno(), sms.getAccount(), sms.getPassword(), phone, content);
         return Result.buildSuccessResult();
     }
 
