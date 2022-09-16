@@ -32,7 +32,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.text.ParseException;
 import java.util.*;
 
 @Service
@@ -213,17 +212,13 @@ public class AdminReserveService {
     }
 
     @Transactional
-    public Result saveConfig(Date ruleDate, List<ReserveRuleAddDTO> saveListParams) throws ParseException {
+    public Result saveConfig(Date ruleDate, List<ReserveRuleAddDTO> saveListParams) {
         if (saveListParams.size() > 6) {
             return Result.buildErrorResult(BizResultCodeEnum.MAX_SIX_ONCE.getMsg());
         }
-        String date = DateFormatUtils.format(ruleDate, "yyyy-MM-dd");
-        ruleDate = DateUtils.parseDate(date, "yyyy-MM-dd");
-
         List<ReserveRuleConfigPO> addList = new ArrayList();
         List<ReserveRuleConfigPO> updateList = new ArrayList();
         List<Long> deleteList = reserveRuleConfigPOMapper.getIdsByDate(ruleDate);
-
         for (ReserveRuleAddDTO param : saveListParams) {
             ReserveRuleConfigPO ruleConfig = new ReserveRuleConfigPO();
             BeanConvertorUtils.copy(param, ruleConfig);
@@ -238,6 +233,8 @@ public class AdminReserveService {
                 deleteList.remove(reserveRuleConfigId);
             }
         }
+
+        String date = DateFormatUtils.format(ruleDate, "yyyy-MM-dd");
 
         //批量删除操作
         if (deleteList != null && !deleteList.isEmpty()) {
@@ -285,18 +282,38 @@ public class AdminReserveService {
     }
 
     public void createCalendars() throws Exception {
-        String format = DateFormatUtils.format(new Date(), "yyyy-MM-dd");
-        Date date = DateUtils.parseDate(format, "yyyy-MM-dd");
+        Date date = new Date();
+        String format = DateFormatUtils.format(date, "yyyy-MM-dd");
         ReserveRecordPO reserveRecordPO = new ReserveRecordPO();
         reserveRecordPO.setReserveDate(date);
         reserveRecordPO.setState(StateEnum.STATE_PASSED.getCode());
         List<ReserveRecordPO> reserveRecordPOS = reserveRecordPOMapper.selectByDateSelective(reserveRecordPO);
+        Map<String, Integer> map = new HashMap();
         for (ReserveRecordPO recordPO : reserveRecordPOS) {
-            String[] times = recordPO.getReserveTime().split("-");
+            String time = recordPO.getReserveTime();
+            Integer recordType = recordPO.getType();
+            if (recordType == TypeEnum.TYPE_PERSONAL.getCode()) {
+                if (map.containsKey(time)) {
+                    map.put(time, map.get(time) + 1);
+                } else {
+                    map.put(time, 1);
+                }
+                continue;
+            }
+            String[] times = time.split("-");
             Date startDate = DateUtils.parseDate(format + times[0], "yyyy-MM-ddHH:mm");
             Date endDate = DateUtils.parseDate(format + times[1], "yyyy-MM-ddHH:mm");
-            String type = TypeEnum.getName(recordPO.getType());
+            String type = TypeEnum.getName(recordType);
             String title = "线上预约参展访客：【" + type + "】 " + recordPO.getRecBusiness() + " 共" + recordPO.getRecNumber() + "个人";
+            String desc = title + "通过线上访客系统预约参观展厅";
+            DingFacadeClient.createCalendars(userId, title, desc, startDate, endDate);
+        }
+        //个人类型日程合并创建
+        for (String time : map.keySet()) {
+            String[] times = time.split("-");
+            Date startDate = DateUtils.parseDate(format + times[0], "yyyy-MM-ddHH:mm");
+            Date endDate = DateUtils.parseDate(format + times[1], "yyyy-MM-ddHH:mm");
+            String title = "线上预约参展访客：【个人】 " + " 共" + map.get(time) + "个人";
             String desc = title + "通过线上访客系统预约参观展厅";
             DingFacadeClient.createCalendars(userId, title, desc, startDate, endDate);
         }

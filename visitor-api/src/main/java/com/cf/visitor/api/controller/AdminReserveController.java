@@ -160,7 +160,7 @@ public class AdminReserveController {
     @AdminOptLogTitle("保存配置接口")
     @PostMapping(value = "/config/save")
     @ApiOperation(value = "保存配置接口", notes = "保存配置接口")
-    public Result saveConfig(@RequestBody ReserveRuleSaveReq param) throws ParseException {
+    public Result saveConfig(@RequestBody ReserveRuleSaveReq param) {
         List<ReserveRuleAddDTO> saveList = BeanConvertorUtils.copyList(param.getSaveList(), ReserveRuleAddDTO.class);
         return adminReserveService.saveConfig(param.getRuleDate(), saveList);
     }

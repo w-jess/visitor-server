@@ -90,7 +90,7 @@
 		from reserve_rule_config
 		<where>
 			<if test="ruleDate!=null">
-				rule_date = #{ruleDate}
+				rule_date = #{ruleDate,jdbcType=DATE}
 			</if>
 		</where>
 	</select>

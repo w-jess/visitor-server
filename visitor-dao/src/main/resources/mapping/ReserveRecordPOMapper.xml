@@ -98,7 +98,7 @@
     from reserve_record
     <where>
       <if test="item.reserveDate!=null">
-        and reserve_date = #{item.reserveDate}
+        and reserve_date = #{item.reserveDate,jdbcType=DATE}
       </if>
       <if test="item.state!=null">
         and state != #{item.state}
@@ -114,7 +114,7 @@
     from reserve_record
     <where>
       <if test="item.reserveDate!=null">
-        and reserve_date = #{item.reserveDate}
+        and reserve_date = #{item.reserveDate,jdbcType=DATE}
       </if>
       <if test="item.state!=null">
         and state = #{item.state}
@@ -218,7 +218,7 @@
         #{userId},
       </if>
       <if test="reserveDate!=null">
-        #{reserveDate},
+        #{reserveDate,jdbcType=DATE},
       </if>
       <if test="reserveTime!=null">
         #{reserveTime},
@@ -281,7 +281,7 @@
         and user_id =#{userId}
       </if>
       <if test="reserveDate!=null">
-        and reserve_date=#{reserveDate}
+        and reserve_date=#{reserveDate,jdbcType=DATE}
       </if>
     </where>
   </select>
