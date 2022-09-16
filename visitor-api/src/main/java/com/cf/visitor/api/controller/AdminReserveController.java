@@ -12,6 +12,7 @@ import com.cf.uip.facade.bo.ReserveRuleDateBO;
 import com.cf.uip.facade.dto.ReserveOptDTO;
 import com.cf.uip.facade.dto.ReserveRecDTO;
 import com.cf.uip.facade.dto.ReserveRuleAddDTO;
+import com.cf.uip.facade.enums.BizResultCodeEnum;
 import com.cf.uip.facade.enums.TypeEnum;
 import com.cf.visitor.api.annotation.AdminOptLogTitle;
 import com.cf.visitor.api.request.ReserveOptReq;
@@ -30,6 +31,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -55,10 +57,10 @@ public class AdminReserveController {
         Integer type = dto.getType();
         Integer state = dto.getState();
         if (type != null && !adminReserveService.isInType(type)) {
-            return Result.buildErrorResult("类型不匹配，无法查询");
+            return Result.buildErrorResult(BizResultCodeEnum.TYPE_MISMATCH.getMsg());
         }
         if (state != null && !adminReserveService.isInState(state)) {
-            return Result.buildErrorResult("状态不匹配，无法查询");
+            return Result.buildErrorResult(BizResultCodeEnum.STATE_MISMATCH.getMsg());
         }
         PageResponse<ReserveRecordBO> result = adminReserveService.pageRecord(dto);
         List<ReserveRecordResp> reserveRecordResp = BeanConvertorUtils.copyList(result.getList(), ReserveRecordResp.class);
@@ -105,8 +107,14 @@ public class AdminReserveController {
 
     @PostMapping(value = "/detail")
     @ApiOperation(value = "获取预约记录详情接口", notes = "获取预约记录详情接口")
-    public Result<ReserveRecordResp> detailRecord(@RequestBody Long reserveRecordId) {
+    public Result<ReserveRecordResp> detailRecord(@RequestBody(required = false) Long reserveRecordId) {
+        if (reserveRecordId == null) {
+            return Result.buildErrorResult(BizResultCodeEnum.NO_RESERVEId.getMsg());
+        }
         ReserveRecordBO result = adminReserveService.detailRecord(reserveRecordId);
+        if (result == null) {
+            return Result.buildErrorResult(BizResultCodeEnum.NO_RECORD.getMsg());
+        }
         ReserveRecordResp recordResp = new ReserveRecordResp();
         BeanConvertorUtils.copy(result, recordResp);
         return Result.buildSuccessResult(recordResp);
@@ -133,7 +141,7 @@ public class AdminReserveController {
     @ApiOperation(value = " 获取配置记录明细接口", notes = " 获取配置记录明细接口")
     public Result<List<ReserveRuleDateResp>> itemConfig(@RequestBody(required = false) Date ruleDate) {
         if (ruleDate == null) {
-            return Result.buildErrorResult("请选择日期后进行查询");
+            return Result.buildErrorResult(BizResultCodeEnum.NO_DATE.getMsg());
         }
         List<ReserveRuleDateBO> result = adminReserveService.itemConfig(ruleDate);
         List<ReserveRuleDateResp> ReserveRuleDateResp = BeanConvertorUtils.copyList(result, ReserveRuleDateResp.class);
@@ -142,14 +150,17 @@ public class AdminReserveController {
 
     @PostMapping(value = "/config/check")
     @ApiOperation(value = "删除配置确认接口", notes = "删除配置确认接口")
-    public Result checkConfig(@RequestBody Long reserveRuleConfigId) {
+    public Result checkConfig(@RequestBody(required = false) Long reserveRuleConfigId) {
+        if (reserveRuleConfigId == null) {
+            return Result.buildErrorResult(BizResultCodeEnum.NO_RESERVEId.getMsg());
+        }
         return adminReserveService.checkConfig(reserveRuleConfigId);
     }
 
     @AdminOptLogTitle("保存配置接口")
     @PostMapping(value = "/config/save")
     @ApiOperation(value = "保存配置接口", notes = "保存配置接口")
-    public Result saveConfig(@RequestBody ReserveRuleSaveReq param) {
+    public Result saveConfig(@RequestBody ReserveRuleSaveReq param) throws ParseException {
         List<ReserveRuleAddDTO> saveList = BeanConvertorUtils.copyList(param.getSaveList(), ReserveRuleAddDTO.class);
         return adminReserveService.saveConfig(param.getRuleDate(), saveList);
     }

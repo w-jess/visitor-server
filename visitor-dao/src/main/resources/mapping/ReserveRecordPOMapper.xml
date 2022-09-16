@@ -51,10 +51,10 @@
       <if test="item.reserveDate != null">
         and reserve_date = #{item.reserveDate,jdbcType=DATE}
       </if>
-      <if test="item.name != null and item.name!=''">
+      <if test="item.name != null and item.name != ''">
         and name like concat('%',#{item.name},'%')
       </if>
-      <if test="item.depName != null and item.depName!=''">
+      <if test="item.depName != null and item.depName != ''">
         and dep_name like concat('%',#{item.depName},'%')
       </if>
       <if test="item.state != null">

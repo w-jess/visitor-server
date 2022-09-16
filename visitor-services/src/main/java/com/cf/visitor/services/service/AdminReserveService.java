@@ -32,6 +32,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.text.ParseException;
 import java.util.*;
 
 @Service
@@ -93,6 +94,9 @@ public class AdminReserveService {
 
     public ReserveRecordBO detailRecord(Long reserveRecordId) {
         ReserveRecordPO recordPO = reserveRecordPOMapper.selectByPrimaryKey(reserveRecordId);
+        if (recordPO == null) {
+            return null;
+        }
         ReserveRecordBO recordBO = new ReserveRecordBO();
         BeanConvertorUtils.copy(recordPO, recordBO);
         recordBO.setRecTime(DateFormatUtils.format(recordBO.getReserveDate(), "yyyy-MM-dd") + " " + recordBO.getReserveTime());
@@ -209,10 +213,13 @@ public class AdminReserveService {
     }
 
     @Transactional
-    public Result saveConfig(Date ruleDate, List<ReserveRuleAddDTO> saveListParams) {
+    public Result saveConfig(Date ruleDate, List<ReserveRuleAddDTO> saveListParams) throws ParseException {
         if (saveListParams.size() > 6) {
             return Result.buildErrorResult(BizResultCodeEnum.MAX_SIX_ONCE.getMsg());
         }
+        String date = DateFormatUtils.format(ruleDate, "yyyy-MM-dd");
+        ruleDate = DateUtils.parseDate(date, "yyyy-MM-dd");
+
         List<ReserveRuleConfigPO> addList = new ArrayList();
         List<ReserveRuleConfigPO> updateList = new ArrayList();
         List<Long> deleteList = reserveRuleConfigPOMapper.getIdsByDate(ruleDate);
@@ -231,8 +238,6 @@ public class AdminReserveService {
                 deleteList.remove(reserveRuleConfigId);
             }
         }
-
-        String date = DateFormatUtils.format(ruleDate, "yyyy-MM-dd");
 
         //批量删除操作
         if (deleteList != null && !deleteList.isEmpty()) {

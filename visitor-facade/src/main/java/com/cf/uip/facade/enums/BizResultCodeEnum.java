@@ -42,14 +42,19 @@ public enum BizResultCodeEnum implements ResultCode {
 
     /* 104 后台操作类*/
     NO_RECORD(104001, "该条记录不存在"),
-    STATE_MISMATCH(104002, "状态不匹配，无法操作"),
-    REASON_NOT_NULL(104003, "拒绝原因不能为空"),
-    INVALID_OPERATION(104004, "非法操作"),
-    DELETE_HAVE_RECORD(104005, "删除的配置中已有预约记录"),
 
-    MAX_SIX_ONCE(104006, "一天最多配置6个时间段"),
-    RECORD_CONFLICTS(104007, "修改配置与预约记录有冲突"),
-    PERIOD_OVERLAP(104008, "新增配置时间段有重合");
+    TYPE_MISMATCH(104002, "类型不匹配，无法操作"),
+    STATE_MISMATCH(104003, "状态不匹配，无法操作"),
+    REASON_NOT_NULL(104004, "拒绝原因不能为空"),
+    INVALID_OPERATION(104005, "非法操作"),
+
+    DELETE_HAVE_RECORD(104006, "删除的配置中已有预约记录"),
+    MAX_SIX_ONCE(104007, "一天最多配置6个时间段"),
+    RECORD_CONFLICTS(104008, "修改配置与预约记录有冲突"),
+    PERIOD_OVERLAP(104009, "新增配置时间段有重合"),
+
+    NO_RESERVEId(104010, "ID不匹配，无法操作"),
+    NO_DATE(104011, "日期不匹配，无法操作");
 
     BizResultCodeEnum(int resultCode, String resultMsg) {
         this.code = resultCode;
