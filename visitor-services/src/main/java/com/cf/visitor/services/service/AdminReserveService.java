@@ -248,8 +248,9 @@ public class AdminReserveService {
         if (updateList != null && !updateList.isEmpty()) {
             List<Map<String, String>> mapList = getMapList(ruleDate, date);
             for (ReserveRuleConfigPO updatePO : updateList) {
-                String startTime = date + " " + updatePO.getRuleStartTm();
-                String endTime = date + " " + updatePO.getRuleEndTm();
+                ReserveRuleConfigPO configPO = reserveRuleConfigPOMapper.selectByPrimaryKey(updatePO.getReserveRuleConfigId());
+                String startTime = date + " " + configPO.getRuleStartTm();
+                String endTime = date + " " + configPO.getRuleEndTm();
                 if (!CFDateUtils.isNormal(startTime, endTime, mapList)) {
                     throw new BusinessException(BizResultCodeEnum.RECORD_CONFLICTS.getMsg());
                 }
