@@ -61,7 +61,7 @@
         and state = #{item.state,jdbcType=INTEGER}
       </if>
     </where>
-    order by reserve_date desc
+    order by reserve_date desc,reserve_record_id
   </select>
   <select id="getList" resultMap="BaseResultMap">
     select
