@@ -53,6 +53,15 @@ public class ReserveRecordService {
 
     public Result saveToReserveRecord(ReserveRecordDTO param) {
         /**
+         * 判断时间段是否在当前日期之前
+         */
+        String formatDate = DateFormatUtils.format(param.getReserveDate(), "yyyy-MM-dd");
+        String[] times = param.getReserveTime().split("-");
+        if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 2) {
+            return Result.buildResult(BizResultCodeEnum.CANNOT_RESERVE_DATE_BEFORE);
+        }
+
+        /**
          * 如果是个人就在service层进行时间的再判断，调可选时间接口, 如果可以再插入数据库
          * 如果是团体，不用判断时间
          */
@@ -180,7 +189,7 @@ public class ReserveRecordService {
         for (ReserveRecordPO reserveRecordPO : reserveRecordPOS) {
             String reserveTime = DateFormatUtils.format(reserveRecordPO.getReserveDate(), "yyyy-MM-dd") + " " + reserveRecordPO.getReserveTime();
             Integer pre = map.get(reserveTime) == null ? 0 : map.get(reserveTime);
-//            把已取消的也加进去, 状态不为已取消
+            // 把已取消的也加进去, 状态不为已取消
             if (reserveRecordPO.getState() != StateEnum.STATE_CANCELLED.getCode()) {
                 map.put(reserveTime, reserveRecordPO.getRecNumber() + pre);
             }
