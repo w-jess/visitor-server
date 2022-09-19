@@ -75,7 +75,7 @@ public class ReserveRecordService {
              */
             reserveRecordPO.setState(StateEnum.STATE_PASSED.getCode());
             // 需求更改：同一个时间段只能约一次，根据手机号判断
-            List<ReserveRecordPO> rp = reserveRecordMapper.queryDataByDateAndUser(reserveRecordPO);
+            List<ReserveRecordPO> rp = reserveRecordMapper.queryDataByDateAndTel(reserveRecordPO);
             for (ReserveRecordPO recordPO : rp) {
                 if (recordPO.getReserveTime().equals(param.getReserveTime())) {
                     return Result.buildResult(BizResultCodeEnum.ALREADY_RESERVED);
@@ -180,7 +180,10 @@ public class ReserveRecordService {
         for (ReserveRecordPO reserveRecordPO : reserveRecordPOS) {
             String reserveTime = DateFormatUtils.format(reserveRecordPO.getReserveDate(), "yyyy-MM-dd") + " " + reserveRecordPO.getReserveTime();
             Integer pre = map.get(reserveTime) == null ? 0 : map.get(reserveTime);
-            map.put(reserveTime, reserveRecordPO.getRecNumber() + pre);
+//            把已取消的也加进去, 状态不为已取消
+            if (reserveRecordPO.getState() != StateEnum.STATE_CANCELLED.getCode()) {
+                map.put(reserveTime, reserveRecordPO.getRecNumber() + pre);
+            }
         }
         ArrayList<ReserveValidTimeBO> timeArr = new ArrayList<>();
         for (ReserveRuleConfigPO reserveRulePO : reserveRulePOS) {

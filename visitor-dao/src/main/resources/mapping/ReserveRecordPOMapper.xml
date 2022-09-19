@@ -272,7 +272,7 @@
     </trim>
   </insert>
 
-  <select id="queryDataByDateAndUser" resultMap="BaseResultMap">
+  <select id="queryDataByDateAndTel" resultMap="BaseResultMap">
     select
     <include refid="Base_Column_List"/>
     from reserve_record
