@@ -34,5 +34,5 @@ public interface ReserveRecordPOMapper {
     Integer insert(ReserveRecordPO reserveRecordPO);
 
     // 查询当天数据（一天一个用户只能申请一条）
-    ReserveRecordPO queryDataByDateAndUser(ReserveRecordPO reserveRecordPO);
+    List<ReserveRecordPO> queryDataByDateAndUser(ReserveRecordPO reserveRecordPO);
 }

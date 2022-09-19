@@ -89,7 +89,7 @@ public class ReserveController {
         // 2.工业旅游
         if (type == TypeEnum.TYPE_INDUSTRIAL_TOURISM.getCode()) {
             // 对接人姓名，对接人电话，参观时间，人数，描述
-            if (StringUtils.isBlank(param.getDepTel())) {
+            if (StringUtils.isBlank(param.getDepTel()) || StringUtils.isBlank(param.getRecDesc())) {
                 return Result.buildResult(BizResultCodeEnum.PARAM_ERROR);
             }
         }

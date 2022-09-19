@@ -15,6 +15,7 @@ import com.cf.uip.facade.dto.ReserveRecordDTO;
 import com.cf.uip.facade.enums.BizResultCodeEnum;
 import com.cf.uip.facade.enums.OptStateEnum;
 import com.cf.uip.facade.enums.StateEnum;
+import com.cf.uip.facade.enums.TypeEnum;
 import com.cf.visitor.dao.mapper.ReserveEvaluateMapper;
 import com.cf.visitor.dao.mapper.ReserveRecordPOMapper;
 import com.cf.visitor.dao.mapper.ReserveRuleConfigPOMapper;
@@ -55,7 +56,9 @@ public class ReserveRecordService {
          * 如果是个人就在service层进行时间的再判断，调可选时间接口, 如果可以再插入数据库
          * 如果是团体，不用判断时间
          */
-        if (param.getType() == StateEnum.STATE_UNREVIEWED.getCode()) {
+        ReserveRecordPO reserveRecordPO = new ReserveRecordPO();
+        BeanConvertorUtils.copy(param, reserveRecordPO);
+        if (param.getType() == TypeEnum.TYPE_PERSONAL.getCode()) {
             Boolean flag = false;
             List<ReserveValidTimeBO> validateTimes = getValidateTime(param.getReserveDate());
             for (ReserveValidTimeBO validateTimeMap : validateTimes) {
@@ -70,17 +73,18 @@ public class ReserveRecordService {
              * 如果是个人的话自动通过，
              * 钉钉通知管理员，短信通知访客
              */
-            param.setState(StateEnum.STATE_PASSED.getCode());
+            reserveRecordPO.setState(StateEnum.STATE_PASSED.getCode());
+            // 需求更改：同一个时间段只能约一次，根据手机号判断
+            List<ReserveRecordPO> rp = reserveRecordMapper.queryDataByDateAndUser(reserveRecordPO);
+            for (ReserveRecordPO recordPO : rp) {
+                if (recordPO.getReserveTime().equals(param.getReserveTime())) {
+                    return Result.buildResult(BizResultCodeEnum.ALREADY_RESERVED);
+                }
+            }
         }
-        ReserveRecordPO reserveRecordPO = new ReserveRecordPO();
-        BeanConvertorUtils.copy(param, reserveRecordPO);
         /**
          * 如果已经预约过一次，就直接返回失败
          */
-        ReserveRecordPO rp = reserveRecordMapper.queryDataByDateAndUser(reserveRecordPO);
-        if (rp != null) {
-            return Result.buildResult(BizResultCodeEnum.ALREADY_RESERVED);
-        }
         reserveRecordMapper.insert(reserveRecordPO);
         String phone = param.getTel() == null ? param.getDepTel() : param.getTel();
         if (param.getType() == 1) {
@@ -92,7 +96,7 @@ public class ReserveRecordService {
         /**
          * 钉钉通知
          */
-        dingTalkSend(param, StringUtils.isBlank(param.getName()) ? param.getDepName() : param.getName(), phone);
+        dingTalkSend(param, StringUtils.isBlank(param.getName()) ? param.getDepName() : param.getName(), param.getRecBusiness(), phone);
         return Result.buildSuccessResult();
     }
 
@@ -102,18 +106,19 @@ public class ReserveRecordService {
     }
 
     // 钉钉通知
-    private void dingTalkSend(ReserveRecordDTO param, String name, String phone) {
+    private void dingTalkSend(ReserveRecordDTO param, String name, String recBussiness, String phone) {
         String timeStr = "";
         try {
             timeStr = DateFormatUtils.format(DateUtils.parseDate(DateFormatUtils.format(param.getReserveDate(), "yyyy-MM-dd") + " " + param.getReserveTime().split("-")[0], "yyyy-MM-dd HH:mm"), "MM月dd日 HH时mm分");
         } catch (ParseException e) {
             log.error("parse date error:{}", e);
         }
-        String msg = String.format("【CFMOTO机车文化展厅】预约通知 \n" +
-                "您有新的预约申请，请点击查看%s提交申请，\n" +
-                "预约时间%s，\n" +
-                "来访单位：%s,\n" +
-                "联系电话：%s \n", name, timeStr, name, phone);
+        recBussiness = StringUtils.isNotBlank(recBussiness) ? "来访单位：" + recBussiness + ",\n" : "";
+        String msg = "【CFMOTO机车文化展厅】预约通知 \n" +
+                "您有新的预约申请，请点击查看" + name + "提交申请，\n" +
+                "预约时间" + timeStr + "，\n" +
+                recBussiness +
+                "联系电话：" + phone + " \n";
         DingFacadeClient.reservePush(msg);
     }
 
@@ -174,7 +179,8 @@ public class ReserveRecordService {
         HashMap<String, Integer> map = new HashMap<>();
         for (ReserveRecordPO reserveRecordPO : reserveRecordPOS) {
             String reserveTime = DateFormatUtils.format(reserveRecordPO.getReserveDate(), "yyyy-MM-dd") + " " + reserveRecordPO.getReserveTime();
-            map.put(reserveTime, reserveRecordPO.getRecNumber());
+            Integer pre = map.get(reserveTime) == null ? 0 : map.get(reserveTime);
+            map.put(reserveTime, reserveRecordPO.getRecNumber() + pre);
         }
         ArrayList<ReserveValidTimeBO> timeArr = new ArrayList<>();
         for (ReserveRuleConfigPO reserveRulePO : reserveRulePOS) {
