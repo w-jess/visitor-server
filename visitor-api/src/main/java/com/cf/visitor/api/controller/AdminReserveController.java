@@ -31,7 +31,6 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
-import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -56,9 +55,11 @@ public class AdminReserveController {
         BeanConvertorUtils.copy(param, dto);
         Integer type = dto.getType();
         Integer state = dto.getState();
+        //类型校验
         if (type != null && !adminReserveService.isInType(type)) {
             return Result.buildErrorResult(BizResultCodeEnum.TYPE_MISMATCH.getMsg());
         }
+        //状态校验
         if (state != null && !adminReserveService.isInState(state)) {
             return Result.buildErrorResult(BizResultCodeEnum.STATE_MISMATCH.getMsg());
         }

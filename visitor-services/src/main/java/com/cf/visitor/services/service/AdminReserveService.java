@@ -213,6 +213,9 @@ public class AdminReserveService {
 
     @Transactional
     public Result saveConfig(Date ruleDate, List<ReserveRuleAddDTO> saveListParams) {
+        if (ruleDate == null) {
+            return Result.buildErrorResult(BizResultCodeEnum.NO_DATE.getMsg());
+        }
         if (saveListParams.size() > 6) {
             return Result.buildErrorResult(BizResultCodeEnum.MAX_SIX_ONCE.getMsg());
         }
@@ -245,9 +248,21 @@ public class AdminReserveService {
         if (updateList != null && !updateList.isEmpty()) {
             List<Map<String, String>> mapList = getMapList(ruleDate, date);
             for (ReserveRuleConfigPO updatePO : updateList) {
+                String upStartTm = updatePO.getRuleStartTm();
+                String upEndTm = updatePO.getRuleEndTm();
+                if (upStartTm == null || StringUtils.isBlank(upStartTm) || upEndTm == null || StringUtils.isBlank(upEndTm)) {
+                    throw new BusinessException(BizResultCodeEnum.NO_TIME.getMsg());
+                }
+                if (updatePO.getRuleNumber() == null) {
+                    throw new BusinessException(BizResultCodeEnum.NO_NUMBER.getMsg());
+                }
+                //修改前的配置与预约记录是否有冲突
                 ReserveRuleConfigPO configPO = reserveRuleConfigPOMapper.selectByPrimaryKey(updatePO.getReserveRuleConfigId());
-                String startTime = date + " " + configPO.getRuleStartTm();
-                String endTime = date + " " + configPO.getRuleEndTm();
+                if (configPO == null) {
+                    throw new BusinessException(BizResultCodeEnum.NO_RECORD.getMsg());
+                }
+                String startTime = date + configPO.getRuleStartTm();
+                String endTime = date + configPO.getRuleEndTm();
                 if (!CFDateUtils.isNormal(startTime, endTime, mapList)) {
                     throw new BusinessException(BizResultCodeEnum.RECORD_CONFLICTS.getMsg());
                 }
@@ -266,9 +281,15 @@ public class AdminReserveService {
                 mapArrayList.add(map);
             }
             for (ReserveRuleConfigPO addPO : addList) {
-                String startTime = date + " " + addPO.getRuleStartTm();
-                String endTime = date + " " + addPO.getRuleEndTm();
-                if (!CFDateUtils.isNormal(startTime, endTime, mapArrayList)) {
+                String startTime = addPO.getRuleStartTm();
+                String endTime = addPO.getRuleEndTm();
+                if (startTime == null || StringUtils.isBlank(startTime) || endTime == null || StringUtils.isBlank(endTime)) {
+                    throw new BusinessException(BizResultCodeEnum.NO_TIME.getMsg());
+                }
+                if (addPO.getRuleNumber() == null) {
+                    throw new BusinessException(BizResultCodeEnum.NO_NUMBER.getMsg());
+                }
+                if (!CFDateUtils.isNormal(date + startTime, date + endTime, mapArrayList)) {
                     throw new BusinessException(BizResultCodeEnum.PERIOD_OVERLAP.getMsg());
                 }
                 Map<String, String> map = new HashMap<>();
