@@ -264,10 +264,12 @@ public class AdminReserveService {
                 if (!configPO.getRuleDate().equals(ruleDate)) {
                     throw new BusinessException(BizResultCodeEnum.NO_DATE.getMsg());
                 }
-                String startTime = date + configPO.getRuleStartTm();
-                String endTime = date + configPO.getRuleEndTm();
-                if (!CFDateUtils.isNormal(startTime, endTime, mapList)) {
-                    throw new BusinessException(BizResultCodeEnum.RECORD_CONFLICTS.getMsg());
+                String startTime = configPO.getRuleStartTm();
+                String endTime = configPO.getRuleEndTm();
+                if (!upStartTm.equals(startTime) || !upEndTm.equals(endTime)) {
+                    if (!CFDateUtils.isNormal(date + startTime, date + endTime, mapList)) {
+                        throw new BusinessException(BizResultCodeEnum.RECORD_CONFLICTS.getMsg());
+                    }
                 }
             }
             reserveRuleConfigPOMapper.updateRecords(updateList);
@@ -292,12 +294,14 @@ public class AdminReserveService {
                 if (addPO.getRuleNumber() == null) {
                     throw new BusinessException(BizResultCodeEnum.NO_NUMBER.getMsg());
                 }
-                if (!CFDateUtils.isNormal(date + startTime, date + endTime, mapArrayList)) {
+                String startTm = date + startTime;
+                String endTm = date + endTime;
+                if (!CFDateUtils.isNormal(startTm, endTm, mapArrayList)) {
                     throw new BusinessException(BizResultCodeEnum.PERIOD_OVERLAP.getMsg());
                 }
                 Map<String, String> map = new HashMap<>();
-                map.put("start", CFDateUtils.formatDate(startTime));
-                map.put("end", CFDateUtils.formatDate(endTime));
+                map.put("start", CFDateUtils.formatDate(startTm));
+                map.put("end", CFDateUtils.formatDate(endTm));
                 mapArrayList.add(map);
             }
             reserveRuleConfigPOMapper.insertList(addList);
