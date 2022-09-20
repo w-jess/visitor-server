@@ -95,7 +95,8 @@ public class ReserveRecordService {
          * 如果已经预约过一次，就直接返回失败
          */
         reserveRecordMapper.insert(reserveRecordPO);
-        String phone = param.getTel() == null ? param.getDepTel() : param.getTel();
+        // 政务参观显示对接人姓名和电话
+        String phone = param.getTel() == null || param.getType() == TypeEnum.TYPE_GOVERNMENT_VISIT.getCode() ? param.getDepTel() : param.getTel();
         if (param.getType() == 1) {
             /**
              * 如果个人预约，自动通过申请，并发送短信
@@ -105,7 +106,7 @@ public class ReserveRecordService {
         /**
          * 钉钉通知
          */
-        dingTalkSend(param, StringUtils.isBlank(param.getName()) ? param.getDepName() : param.getName(), param.getRecBusiness(), phone);
+        dingTalkSend(param, StringUtils.isBlank(param.getName()) || param.getType() == TypeEnum.TYPE_GOVERNMENT_VISIT.getCode() ? param.getDepName() : param.getName(), param.getRecBusiness(), phone);
         return Result.buildSuccessResult();
     }
 
