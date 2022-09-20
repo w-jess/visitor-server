@@ -261,8 +261,7 @@ public class AdminReserveService {
                 if (configPO == null) {
                     throw new BusinessException(BizResultCodeEnum.NO_RECORD.getMsg());
                 }
-                String poDate = DateFormatUtils.format(configPO.getRuleDate(), "yyyy-MM-dd");
-                if (!poDate.equals(ruleDate)) {
+                if (!configPO.getRuleDate().equals(ruleDate)) {
                     throw new BusinessException(BizResultCodeEnum.NO_DATE.getMsg());
                 }
                 String startTime = date + configPO.getRuleStartTm();
