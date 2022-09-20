@@ -86,7 +86,8 @@ public class ReserveRecordService {
             // 需求更改：同一个时间段只能约一次，根据手机号判断
             List<ReserveRecordPO> rp = reserveRecordMapper.queryDataByDateAndTel(reserveRecordPO);
             for (ReserveRecordPO recordPO : rp) {
-                if (recordPO.getReserveTime().equals(param.getReserveTime())) {
+                // 个人取消预约后又反悔了，又要预约
+                if (recordPO.getReserveTime().equals(param.getReserveTime()) && recordPO.getState() != StateEnum.STATE_CANCELLED.getCode()) {
                     return Result.buildResult(BizResultCodeEnum.ALREADY_RESERVED);
                 }
             }
