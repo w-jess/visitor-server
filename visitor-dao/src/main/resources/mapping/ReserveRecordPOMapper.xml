@@ -121,6 +121,24 @@
       </if>
     </where>
   </select>
+  <select id="countByReserveTime" resultType="java.lang.Integer">
+    select count(*)
+    from reserve_record
+    <where>
+      <if test="item.reserveDate!=null">
+        and reserve_date = #{item.reserveDate,jdbcType=DATE}
+      </if>
+      <if test="item.state!=null">
+        and state != #{item.state}
+      </if>
+      <if test="item.type!=null">
+        and type = #{item.type}
+      </if>
+      <if test="item.reserveTime!=null">
+        and reserve_time = #{item.reserveTime}
+      </if>
+    </where>
+  </select>
   <select id="getCurrentUserDate" resultMap="BaseResultMap">
     select
     <include refid="Base_Column_List"/>

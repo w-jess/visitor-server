@@ -57,7 +57,8 @@ public enum BizResultCodeEnum implements ResultCode {
     NO_RESERVEId(104010, "ID不匹配，无法操作"),
     NO_DATE(104011, "日期不匹配，无法操作"),
     NO_TIME(104012, "开始时间或结束时间不能为空"),
-    NO_NUMBER(104013, "配置人数不能为空");
+    NO_NUMBER(104013, "配置人数不能为空"),
+    ERROR_NUMBER(104014, "配置人数不能少于已预约人数");
 
     BizResultCodeEnum(int resultCode, String resultMsg) {
         this.code = resultCode;

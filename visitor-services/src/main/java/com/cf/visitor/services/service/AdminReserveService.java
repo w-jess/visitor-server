@@ -213,6 +213,9 @@ public class AdminReserveService {
 
     @Transactional
     public Result saveConfig(Date ruleDate, List<ReserveRuleAddDTO> saveListParams) {
+        if (saveListParams == null) {
+            return Result.buildSuccessResult();
+        }
         if (ruleDate == null) {
             return Result.buildErrorResult(BizResultCodeEnum.NO_DATE.getMsg());
         }
@@ -249,11 +252,12 @@ public class AdminReserveService {
             List<Map<String, String>> mapList = getMapList(ruleDate, date);
             for (ReserveRuleConfigPO updatePO : updateList) {
                 String upStartTm = updatePO.getRuleStartTm();
+                Integer ruleNumber = updatePO.getRuleNumber();
                 String upEndTm = updatePO.getRuleEndTm();
                 if (upStartTm == null || StringUtils.isBlank(upStartTm) || upEndTm == null || StringUtils.isBlank(upEndTm)) {
                     throw new BusinessException(BizResultCodeEnum.NO_TIME.getMsg());
                 }
-                if (updatePO.getRuleNumber() == null) {
+                if (ruleNumber == null) {
                     throw new BusinessException(BizResultCodeEnum.NO_NUMBER.getMsg());
                 }
                 //修改前的配置与预约记录是否有冲突
@@ -266,7 +270,19 @@ public class AdminReserveService {
                 }
                 String startTime = configPO.getRuleStartTm();
                 String endTime = configPO.getRuleEndTm();
-                if (!upStartTm.equals(startTime) || !upEndTm.equals(endTime)) {
+                if (upStartTm.equals(startTime) && upEndTm.equals(endTime)) {
+                    if (ruleNumber != configPO.getRuleNumber()) {
+                        ReserveRecordPO po = new ReserveRecordPO();
+                        po.setReserveDate(ruleDate);
+                        po.setType(TypeEnum.TYPE_PERSONAL.getCode());
+                        po.setState(StateEnum.STATE_CANCELLED.getCode());
+                        po.setReserveTime(startTime + "-" + endTime);
+                        int count = reserveRecordPOMapper.countByReserveTime(po);
+                        if (ruleNumber < count) {
+                            throw new BusinessException(BizResultCodeEnum.ERROR_NUMBER.getMsg());
+                        }
+                    }
+                } else {
                     if (!CFDateUtils.isNormal(date + startTime, date + endTime, mapList)) {
                         throw new BusinessException(BizResultCodeEnum.RECORD_CONFLICTS.getMsg());
                     }
