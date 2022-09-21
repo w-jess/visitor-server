@@ -29,6 +29,7 @@ import org.apache.commons.lang.time.DateFormatUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,6 +51,9 @@ public class ReserveRecordService {
 
     @Autowired
     private SmsProperties sms;
+
+    @Value("${dingCalendar.userId}")
+    private String userId;
 
     public Result saveToReserveRecord(ReserveRecordDTO param) {
         /**
@@ -254,17 +258,15 @@ public class ReserveRecordService {
                 record.setOptState(OptStateEnum.STATE_TO_BE_CANCELLED.getCode());
             }
             /**
-             * 预约时间之后，如果是已通过状态或者有到达态就设置为8，评价
+             * 预约时间之后，如果是已通过状态或者有到达态就设置为评价
              */
             if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 2 && (record.getState() == StateEnum.STATE_PASSED.getCode()) || record.getState() == StateEnum.STATE_ARRIVED.getCode()) {
-                record.setState(StateEnum.STATE_PASSED.getCode());
                 record.setOptState(OptStateEnum.STATE_TO_BE_EVALUATED.getCode());
             }
             /**
              * 在通过的前提下，预约时间内 , 显示已到达 （在时间段内&&已通过）||（在时间段内&&已到达）
              */
             if ((belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 0 && record.getState() == StateEnum.STATE_PASSED.getCode()) || ((belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 0 && record.getState() == StateEnum.STATE_ARRIVED.getCode()))) {
-                record.setState(StateEnum.STATE_PASSED.getCode());
                 record.setOptState(OptStateEnum.STATE_ARRIVED.getCode());
             }
             /**
@@ -278,7 +280,6 @@ public class ReserveRecordService {
              */
             if (record.getState() == StateEnum.STATE_EVALUATED.getCode()) {
                 record.setOptState(OptStateEnum.STATE_EVALUATED.getCode());
-                record.setState(StateEnum.STATE_PASSED.getCode());
             }
             record.setRecTime(DateFormatUtils.format(record.getReserveDate(), "yyyy/MM/dd") + " " + record.getReserveTime());
         }
@@ -334,10 +335,16 @@ public class ReserveRecordService {
             return Result.buildResult(BizResultCodeEnum.CANNOT_ARRIVE_AFTER_RESERVE_TIME);
         }
         /**
+         * 已到达再次点击，提示已通知管理员
+         */
+        if (queryReserveRecord.getState() == StateEnum.STATE_ARRIVED.getCode()) {
+            return Result.buildResult(BizResultCodeEnum.ALREADY_NOTICE_ADMINISTRATOR);
+        }
+        /**
          * 如果获取到的状态不为已通过
          */
         if (queryReserveRecord.getState() != StateEnum.STATE_PASSED.getCode()) {
-            return Result.buildErrorResult("预约记录未审核");
+            return Result.buildErrorResult(BizResultCodeEnum.UNREVIEWWD_RESERVE_RECORD);
         }
         /**
          * 选取当前用户，将预约记录表中state状态置为5，recordId= recordId

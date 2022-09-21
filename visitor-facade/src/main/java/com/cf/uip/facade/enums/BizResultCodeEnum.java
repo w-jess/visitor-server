@@ -40,6 +40,8 @@ public enum BizResultCodeEnum implements ResultCode {
     CANNOT_CANCEL_BEFORE_REVERSED_TIME(103006, "预约时间之前才能取消"),
     CANNOT_ARRIVE_AFTER_RESERVE_TIME(103007, "预约时间之后无法点击已到达"),
     CANNOT_RESERVE_DATE_BEFORE(104008, "不能预约今日之前日期"),
+    UNREVIEWWD_RESERVE_RECORD(104009, "预约记录未审核"),
+    ALREADY_NOTICE_ADMINISTRATOR(104010, "已通知管理员"),
 
     /* 104 后台操作类*/
     NO_RECORD(104001, "该条记录不存在"),
