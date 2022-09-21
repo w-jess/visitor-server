@@ -213,8 +213,8 @@ public class AdminReserveService {
 
     @Transactional
     public Result saveConfig(Date ruleDate, List<ReserveRuleAddDTO> saveListParams) {
-        if (saveListParams == null) {
-            return Result.buildSuccessResult();
+        if (saveListParams.size() == 0) {
+            return Result.buildErrorResult(BizResultCodeEnum.NOT_NULL.getMsg());
         }
         if (ruleDate == null) {
             return Result.buildErrorResult(BizResultCodeEnum.NO_DATE.getMsg());
