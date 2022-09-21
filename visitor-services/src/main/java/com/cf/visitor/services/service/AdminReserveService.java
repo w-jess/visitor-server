@@ -345,7 +345,7 @@ public class AdminReserveService {
             Date startDate = DateUtils.parseDate(format + times[0], "yyyy-MM-ddHH:mm");
             Date endDate = DateUtils.parseDate(format + times[1], "yyyy-MM-ddHH:mm");
             String type = TypeEnum.getName(recordType);
-            String title = "线上预约参展访客：【" + type + "】 " + recordPO.getRecBusiness() + " 共" + recordPO.getRecNumber() + "个人";
+            String title = recordPO.getReserveRecordId() + ":线上预约参展访客：【" + type + "】 " + recordPO.getRecBusiness() + " 共" + recordPO.getRecNumber() + "个人";
             String desc = title + "通过线上访客系统预约参观展厅";
             DingFacadeClient.createCalendars(userId, title, desc, startDate, endDate);
         }
