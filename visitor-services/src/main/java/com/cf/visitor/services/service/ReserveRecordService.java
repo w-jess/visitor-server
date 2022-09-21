@@ -277,10 +277,9 @@ public class ReserveRecordService {
             }
             /**
              * 已评价状态
+             * nil： 无操作
              */
-            if (record.getState() == StateEnum.STATE_EVALUATED.getCode()) {
-                record.setOptState(OptStateEnum.STATE_EVALUATED.getCode());
-            }
+
             record.setRecTime(DateFormatUtils.format(record.getReserveDate(), "yyyy/MM/dd") + " " + record.getReserveTime());
         }
         return new PageResponse<>(reserveRecordBOS, param.getPageNo(), currentUserDate.getTotal(), param.getPageSize());
