@@ -59,7 +59,7 @@ public enum BizResultCodeEnum implements ResultCode {
     NO_TIME(104012, "开始时间或结束时间不能为空"),
     NO_NUMBER(104013, "配置人数不能为空"),
     ERROR_NUMBER(104014, "配置人数不能少于已预约人数"),
-    NOT_NULL(104015, "新增配置不能为空");
+    NULL_DATE(104015, "日期不能为空");
 
     BizResultCodeEnum(int resultCode, String resultMsg) {
         this.code = resultCode;

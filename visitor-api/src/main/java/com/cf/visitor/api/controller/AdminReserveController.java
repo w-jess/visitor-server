@@ -142,7 +142,7 @@ public class AdminReserveController {
     @ApiOperation(value = " 获取配置记录明细接口", notes = " 获取配置记录明细接口")
     public Result<List<ReserveRuleDateResp>> itemConfig(@RequestBody(required = false) Date ruleDate) {
         if (ruleDate == null) {
-            return Result.buildErrorResult(BizResultCodeEnum.NO_DATE.getMsg());
+            return Result.buildErrorResult(BizResultCodeEnum.NULL_DATE.getMsg());
         }
         List<ReserveRuleDateBO> result = adminReserveService.itemConfig(ruleDate);
         List<ReserveRuleDateResp> ReserveRuleDateResp = BeanConvertorUtils.copyList(result, ReserveRuleDateResp.class);
