@@ -106,7 +106,7 @@ public class ReserveRecordService {
             /**
              * 如果个人预约，自动通过申请，并发送短信
              */
-            smsSend(phone);
+//            smsSend(phone);
         }
         /**
          * 钉钉通知
