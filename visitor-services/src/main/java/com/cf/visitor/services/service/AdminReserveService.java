@@ -17,8 +17,10 @@ import com.cf.uip.facade.dto.ReserveRuleAddDTO;
 import com.cf.uip.facade.enums.BizResultCodeEnum;
 import com.cf.uip.facade.enums.StateEnum;
 import com.cf.uip.facade.enums.TypeEnum;
+import com.cf.visitor.dao.mapper.ReserveEvaluateMapper;
 import com.cf.visitor.dao.mapper.ReserveRecordPOMapper;
 import com.cf.visitor.dao.mapper.ReserveRuleConfigPOMapper;
+import com.cf.visitor.dao.po.ReserveEvaluatePO;
 import com.cf.visitor.dao.po.ReserveRecordPO;
 import com.cf.visitor.dao.po.ReserveRuleConfigPO;
 import com.cf.visitor.services.integration.DingFacadeClient;
@@ -42,6 +44,9 @@ public class AdminReserveService {
 
     @Resource
     private ReserveRuleConfigPOMapper reserveRuleConfigPOMapper;
+
+    @Resource
+    private ReserveEvaluateMapper reserveEvaluateMapper;
 
     @Autowired
     private SmsProperties sms;
@@ -99,6 +104,10 @@ public class AdminReserveService {
         ReserveRecordBO recordBO = new ReserveRecordBO();
         BeanConvertorUtils.copy(recordPO, recordBO);
         recordBO.setRecTime(DateFormatUtils.format(recordBO.getReserveDate(), "yyyy-MM-dd") + " " + recordBO.getReserveTime());
+        if (recordPO.getState() == StateEnum.STATE_EVALUATED.getCode()) {
+            ReserveEvaluatePO evaluatePO = reserveEvaluateMapper.queryEvaluateByReserveEvaluate(reserveRecordId);
+            BeanConvertorUtils.copy(evaluatePO, recordBO);
+        }
         return recordBO;
     }
 

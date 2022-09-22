@@ -48,6 +48,10 @@ public class ReserveRecordBO {
 	private String reason;
 
 	private Integer state;
+
 	private Integer optState;
 
+	private Integer evaluateRank;
+
+	private String evaluateDesc;
 }

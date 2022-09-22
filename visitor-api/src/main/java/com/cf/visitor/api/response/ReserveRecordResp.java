@@ -44,7 +44,10 @@ public class ReserveRecordResp {
 	private String reason;
 
 	private Integer state;
+
 	private Integer optState;
 
+	private Integer evaluateRank;
 
+	private String evaluateDesc;
 }
