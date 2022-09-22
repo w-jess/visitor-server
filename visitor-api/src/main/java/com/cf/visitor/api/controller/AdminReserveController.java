@@ -165,10 +165,4 @@ public class AdminReserveController {
         List<ReserveRuleAddDTO> saveList = BeanConvertorUtils.copyList(param.getSaveList(), ReserveRuleAddDTO.class);
         return adminReserveService.saveConfig(param.getRuleDate(), saveList);
     }
-
-    @PostMapping(value = "/config/createCalendars")
-    @ApiOperation(value = "钉钉创建日程接口", notes = "测试接口")
-    public void createCalendars() throws Exception {
-        adminReserveService.createCalendars();
-    }
 }
