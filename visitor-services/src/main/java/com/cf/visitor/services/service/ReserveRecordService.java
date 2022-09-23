@@ -111,7 +111,7 @@ public class ReserveRecordService {
         /**
          * 钉钉通知
          */
-        dingTalkSend(param, StringUtils.isBlank(param.getName()) || param.getType() == TypeEnum.TYPE_GOVERNMENT_VISIT.getCode() ? param.getDepName() : param.getName(), param.getRecBusiness(), phone);
+        dingTalkSend(param, (StringUtils.isBlank(param.getName()) || param.getType() == TypeEnum.TYPE_GOVERNMENT_VISIT.getCode() ? param.getDepName() : param.getName()) + "(" + TypeEnum.getName(param.getType()) + ")", param.getRecBusiness(), phone);
         return Result.buildSuccessResult();
     }
 
@@ -134,12 +134,13 @@ public class ReserveRecordService {
                 "预约时间" + timeStr + "，\n" +
                 recBussiness +
                 "联系电话：" + phone + " \n";
+        log.info("ding_test_msg_body_function:{}", phone);
         DingFacadeClient.reservePush(msg);
     }
 
     private void dingTalkSend(ReserveRecordPO queryReserveRecord) {
         String msg = String.format("【CFMOTO机车文化展厅】 访客到达通知\n" +
-                "您的客人%s已到达，请前往等候。", StringUtils.isBlank(queryReserveRecord.getName()) ? queryReserveRecord.getDepName() : queryReserveRecord.getName());
+                "您的客人%s已到达，请前往等候。", StringUtils.isBlank(queryReserveRecord.getName()) || queryReserveRecord.getType() == TypeEnum.TYPE_BUSINESS_VISIT.getCode() || TypeEnum.TYPE_GOVERNMENT_VISIT.getCode() == queryReserveRecord.getType() ? queryReserveRecord.getDepName() : queryReserveRecord.getName());
         DingFacadeClient.reservePush(msg);
     }
 
@@ -386,7 +387,7 @@ public class ReserveRecordService {
         /**
          * 钉钉发送消息通知
          */
-        dingTalkSend(reserveRecord, StringUtils.isBlank(reserveRecord.getName()) ? reserveRecord.getDepName() : reserveRecord.getName());
+        dingTalkSend(reserveRecord, StringUtils.isBlank(reserveRecord.getName()) || reserveRecord.getType() == TypeEnum.TYPE_GOVERNMENT_VISIT.getCode() || reserveRecord.getType() == TypeEnum.TYPE_BUSINESS_VISIT.getCode() ? reserveRecord.getDepName() : reserveRecord.getName());
         return Result.buildSuccessResult();
     }
 

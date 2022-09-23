@@ -111,6 +111,7 @@ public class DingFacadeClient {
             });
         } catch (Exception e) {
             e.printStackTrace();
+            log.info("ding_test_msg_body_thread_err:{}", e.getMessage());
         }
     }
 
@@ -140,6 +141,7 @@ public class DingFacadeClient {
         try {
             httpResponse = client.execute(httpPost);
             EntityUtils.toString(httpResponse.getEntity());
+            log.info("ding_test_msg_body:{}", httpResponse.getEntity().toString());
         } catch (IOException e) {
             log.error("调用钉钉警告出错", e);
         }
