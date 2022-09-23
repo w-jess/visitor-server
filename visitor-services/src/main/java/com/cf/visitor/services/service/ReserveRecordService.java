@@ -111,7 +111,7 @@ public class ReserveRecordService {
         /**
          * 钉钉通知
          */
-        dingTalkSend(param, (StringUtils.isBlank(param.getName()) || param.getType() == TypeEnum.TYPE_GOVERNMENT_VISIT.getCode() ? param.getDepName() : param.getName()) + "(" + TypeEnum.getName(param.getType()) + ")", param.getRecBusiness(), phone);
+        dingTalkSend(param, (StringUtils.isBlank(param.getName()) || param.getType() == TypeEnum.TYPE_GOVERNMENT_VISIT.getCode() || param.getType() == TypeEnum.TYPE_BUSINESS_VISIT.getCode() ? param.getDepName() : param.getName()) + "(" + TypeEnum.getName(param.getType()) + ")", param.getRecBusiness(), phone);
         return Result.buildSuccessResult();
     }
 
