@@ -140,7 +140,7 @@ public class ReserveRecordService {
 
     private void dingTalkSend(ReserveRecordPO queryReserveRecord) {
         String msg = String.format("【CFMOTO机车文化展厅】 访客到达通知\n" +
-                "您的客人%s已到达，请前往等候。", StringUtils.isBlank(queryReserveRecord.getName()) || queryReserveRecord.getType() == TypeEnum.TYPE_BUSINESS_VISIT.getCode() || TypeEnum.TYPE_GOVERNMENT_VISIT.getCode() == queryReserveRecord.getType() ? queryReserveRecord.getDepName() : queryReserveRecord.getName());
+                "您的客人%s已到达，请前往等候。", (StringUtils.isBlank(queryReserveRecord.getName()) || queryReserveRecord.getType() == TypeEnum.TYPE_BUSINESS_VISIT.getCode() || TypeEnum.TYPE_GOVERNMENT_VISIT.getCode() == queryReserveRecord.getType() ? queryReserveRecord.getDepName() : queryReserveRecord.getName()) + "(" + TypeEnum.getName(queryReserveRecord.getType()) + ")");
         DingFacadeClient.reservePush(msg);
     }
 
@@ -344,7 +344,7 @@ public class ReserveRecordService {
          * 如果获取到的状态不为已通过
          */
         if (queryReserveRecord.getState() != StateEnum.STATE_PASSED.getCode()) {
-            return Result.buildErrorResult(BizResultCodeEnum.UNREVIEWWD_RESERVE_RECORD);
+            return Result.buildResult(BizResultCodeEnum.UNREVIEWWD_RESERVE_RECORD);
         }
         /**
          * 选取当前用户，将预约记录表中state状态置为5，recordId= recordId
@@ -387,7 +387,7 @@ public class ReserveRecordService {
         /**
          * 钉钉发送消息通知
          */
-        dingTalkSend(reserveRecord, StringUtils.isBlank(reserveRecord.getName()) || reserveRecord.getType() == TypeEnum.TYPE_GOVERNMENT_VISIT.getCode() || reserveRecord.getType() == TypeEnum.TYPE_BUSINESS_VISIT.getCode() ? reserveRecord.getDepName() : reserveRecord.getName());
+        dingTalkSend(reserveRecord, (StringUtils.isBlank(reserveRecord.getName()) || reserveRecord.getType() == TypeEnum.TYPE_GOVERNMENT_VISIT.getCode() || reserveRecord.getType() == TypeEnum.TYPE_BUSINESS_VISIT.getCode() ? reserveRecord.getDepName() : reserveRecord.getName()) + "(" + TypeEnum.getName(reserveRecord.getType()) + ")");
         return Result.buildSuccessResult();
     }
 
