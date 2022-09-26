@@ -9,7 +9,7 @@ import java.util.List;
 
 public interface ReserveRecordPOMapper {
 
-    int updateByPrimaryKeySelective(ReserveRecordPO record);
+    int updateByPrimaryKeySelective(@Param("item") ReserveRecordPO record);
 
     IPage<ReserveRecordPO> getReserveRecords(Page<?> page, @Param("item") ReserveRecordPO record);
 

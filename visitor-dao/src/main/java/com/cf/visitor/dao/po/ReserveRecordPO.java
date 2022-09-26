@@ -76,6 +76,10 @@ public class ReserveRecordPO {
      */
     private Integer speakNeed;
 
+    private String speakerName;
+
+    private String adminNotes;
+
     /**
      * 对接人部门
      */

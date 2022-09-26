@@ -13,6 +13,7 @@ import com.cf.uip.facade.bo.ReserveRuleConfigBO;
 import com.cf.uip.facade.bo.ReserveRuleDateBO;
 import com.cf.uip.facade.dto.ReserveOptDTO;
 import com.cf.uip.facade.dto.ReserveRecDTO;
+import com.cf.uip.facade.dto.ReserveRecordDTO;
 import com.cf.uip.facade.dto.ReserveRuleAddDTO;
 import com.cf.uip.facade.enums.BizResultCodeEnum;
 import com.cf.uip.facade.enums.StateEnum;
@@ -111,6 +112,21 @@ public class AdminReserveService {
         return recordBO;
     }
 
+    @Transactional
+    public Result editRecord(ReserveRecordDTO param) {
+        if (param.getState() != StateEnum.STATE_PASSED.getCode()) {
+            return Result.buildErrorResult(BizResultCodeEnum.STATE_MISMATCH.getMsg());
+        }
+        ReserveRecordPO reserveRecordPO = new ReserveRecordPO();
+        BeanConvertorUtils.copy(param, reserveRecordPO);
+        reserveRecordPO.setState(null);
+        reserveRecordPOMapper.updateByPrimaryKeySelective(reserveRecordPO);
+        //状态更新
+        ReserveOptDTO optDTO = new ReserveOptDTO();
+        BeanConvertorUtils.copy(param, optDTO);
+        return optRecord(optDTO);
+    }
+
     public Result optRecord(ReserveOptDTO param) {
         ReserveRecordPO reserveRecordPO = new ReserveRecordPO();
         BeanConvertorUtils.copy(param, reserveRecordPO);
@@ -136,7 +152,7 @@ public class AdminReserveService {
         } else if (optState == StateEnum.STATE_PASSED.getCode()) {
             //通过操作
             if (type == TypeEnum.TYPE_PERSONAL.getCode() || state != StateEnum.STATE_UNREVIEWED.getCode()) {
-                return Result.buildErrorResult(BizResultCodeEnum.STATE_MISMATCH.getMsg());
+                throw new BusinessException(BizResultCodeEnum.STATE_MISMATCH.getMsg());
             }
         } else if (optState == StateEnum.STATE_REJECTED.getCode()) {
             //拒绝操作

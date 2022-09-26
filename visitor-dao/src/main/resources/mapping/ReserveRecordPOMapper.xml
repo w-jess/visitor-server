@@ -6,39 +6,89 @@
     <result column="user_id" jdbcType="BIGINT" property="userId" />
     <result column="type" jdbcType="INTEGER" property="type" />
     <result column="reserve_date" jdbcType="DATE" property="reserveDate" />
-    <result column="reserve_time" jdbcType="VARCHAR" property="reserveTime" />
-    <result column="name" jdbcType="VARCHAR" property="name" />
-    <result column="tel" jdbcType="VARCHAR" property="tel" />
-    <result column="rec_number" jdbcType="INTEGER" property="recNumber" />
-    <result column="sex" jdbcType="BIT" property="sex" />
-    <result column="id_no" jdbcType="VARCHAR" property="idNo" />
-    <result column="rec_desc" jdbcType="VARCHAR" property="recDesc" />
-    <result column="rec_business" jdbcType="VARCHAR" property="recBusiness" />
-    <result column="rec_welcome" jdbcType="VARCHAR" property="recWelcome" />
-    <result column="speak_need" jdbcType="BIT" property="speakNeed" />
-    <result column="department" jdbcType="VARCHAR" property="department" />
-    <result column="dep_name" jdbcType="VARCHAR" property="depName" />
-    <result column="dep_tel" jdbcType="VARCHAR" property="depTel" />
-    <result column="special_req" jdbcType="VARCHAR" property="specialReq" />
-    <result column="reason" jdbcType="VARCHAR" property="reason" />
-    <result column="state" jdbcType="INTEGER" property="state" />
+    <result column="reserve_time" jdbcType="VARCHAR" property="reserveTime"/>
+    <result column="name" jdbcType="VARCHAR" property="name"/>
+    <result column="tel" jdbcType="VARCHAR" property="tel"/>
+    <result column="rec_number" jdbcType="INTEGER" property="recNumber"/>
+    <result column="sex" jdbcType="BIT" property="sex"/>
+    <result column="id_no" jdbcType="VARCHAR" property="idNo"/>
+    <result column="rec_desc" jdbcType="VARCHAR" property="recDesc"/>
+    <result column="rec_business" jdbcType="VARCHAR" property="recBusiness"/>
+    <result column="rec_welcome" jdbcType="VARCHAR" property="recWelcome"/>
+    <result column="speak_need" jdbcType="BIT" property="speakNeed"/>
+    <result column="speaker_names" jdbcType="VARCHAR" property="speakerName"/>
+    <result column="admin_notes" jdbcType="VARCHAR" property="adminNotes"/>
+    <result column="department" jdbcType="VARCHAR" property="department"/>
+    <result column="dep_name" jdbcType="VARCHAR" property="depName"/>
+    <result column="dep_tel" jdbcType="VARCHAR" property="depTel"/>
+    <result column="special_req" jdbcType="VARCHAR" property="specialReq"/>
+    <result column="reason" jdbcType="VARCHAR" property="reason"/>
+    <result column="state" jdbcType="INTEGER" property="state"/>
   </resultMap>
   <sql id="Base_Column_List">
     reserve_record_id, user_id, type, reserve_date, reserve_time, name, tel, rec_number,
-    sex, id_no, rec_desc, rec_business, rec_welcome, speak_need, department, dep_name, 
-    dep_tel, special_req, reason, state
+    sex, id_no, rec_desc, rec_business, rec_welcome, speak_need, speaker_name, admin_notes,
+    department, dep_name, dep_tel, special_req, reason, state
   </sql>
   <update id="updateByPrimaryKeySelective" parameterType="com.cf.visitor.dao.po.ReserveRecordPO">
     update reserve_record
     <set>
-      <if test="reason != null and reason!=''">
-        reason = #{reason,jdbcType=VARCHAR},
+      <if test="item.reason != null and item.reason!=''">
+        reason = #{item.reason,jdbcType=VARCHAR},
       </if>
-      <if test="state != null">
-        state = #{state,jdbcType=INTEGER},
+      <if test="item.state != null">
+        state = #{item.state,jdbcType=INTEGER},
+      </if>
+      <if test="item.type!=null">
+        type = #{item.type},
+      </if>
+      <if test="item.reserveDate!=null">
+        reserve_date = #{item.reserveDate,jdbcType=DATE},
+      </if>
+      <if test="item.reserveTime!=null and item.reserveTime !=''">
+        reserve_time = #{item.reserveTime},
+      </if>
+      <if test="item.name!=null">
+        name = #{item.name},
+      </if>
+      <if test="item.tel!=null">
+        tel = #{item.tel},
+      </if>
+      <if test="item.recNumber!=null">
+        rec_number = #{item.recNumber},
+      </if>
+      <if test="item.recDesc!=null">
+        rec_desc = #{item.recDesc},
+      </if>
+      <if test="item.recBusiness!=null">
+        rec_business = #{item.recBusiness},
+      </if>
+      <if test="item.recWelcome!=null">
+        rec_welcome = #{item.recWelcome},
+      </if>
+      <if test="item.speakNeed">
+        speak_need = #{item.speakNeed},
+      </if>
+      <if test="item.speakerName">
+        speaker_name = #{item.speakerName},
+      </if>
+      <if test="item.adminNotes!=null">
+        admin_notes = #{item.adminNotes},
+      </if>
+      <if test="item.department!=null">
+        department = #{item.department},
+      </if>
+      <if test="item.depName!=null">
+        dep_name = #{item.depName},
+      </if>
+      <if test="item.depTel!=null">
+        dep_tel = #{item.depTel},
+      </if>
+      <if test="item.specialReq != null">
+        special_req = #{item.specialReq}
       </if>
     </set>
-    where reserve_record_id = #{reserveRecordId,jdbcType=BIGINT}
+    where reserve_record_id = #{item.reserveRecordId,jdbcType=BIGINT}
   </update>
   <select id="getReserveRecords" resultMap="BaseResultMap">
     select

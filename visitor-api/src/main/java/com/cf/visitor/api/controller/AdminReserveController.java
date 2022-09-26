@@ -11,12 +11,14 @@ import com.cf.uip.facade.bo.ReserveRuleConfigBO;
 import com.cf.uip.facade.bo.ReserveRuleDateBO;
 import com.cf.uip.facade.dto.ReserveOptDTO;
 import com.cf.uip.facade.dto.ReserveRecDTO;
+import com.cf.uip.facade.dto.ReserveRecordDTO;
 import com.cf.uip.facade.dto.ReserveRuleAddDTO;
 import com.cf.uip.facade.enums.BizResultCodeEnum;
 import com.cf.uip.facade.enums.TypeEnum;
 import com.cf.visitor.api.annotation.AdminOptLogTitle;
 import com.cf.visitor.api.request.ReserveOptReq;
 import com.cf.visitor.api.request.ReserveRecReq;
+import com.cf.visitor.api.request.ReserveRecordReq;
 import com.cf.visitor.api.request.ReserveRuleSaveReq;
 import com.cf.visitor.api.response.ExportReserveRecordResp;
 import com.cf.visitor.api.response.ReserveRecordResp;
@@ -119,6 +121,15 @@ public class AdminReserveController {
         ReserveRecordResp recordResp = new ReserveRecordResp();
         BeanConvertorUtils.copy(result, recordResp);
         return Result.buildSuccessResult(recordResp);
+    }
+
+    @AdminOptLogTitle("编辑通过接口")
+    @PostMapping(value = "/edit")
+    @ApiOperation(value = "编辑通过接口", notes = "编辑通过接口")
+    public Result editRecord(@RequestBody ReserveRecordReq param) {
+        ReserveRecordDTO reserveRecordDTO = new ReserveRecordDTO();
+        BeanConvertorUtils.copy(param, reserveRecordDTO);
+        return adminReserveService.editRecord(reserveRecordDTO);
     }
 
     @AdminOptLogTitle("预约操作接口")

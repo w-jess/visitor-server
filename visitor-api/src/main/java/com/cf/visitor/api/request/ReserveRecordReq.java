@@ -76,6 +76,10 @@ public class ReserveRecordReq {
      */
     private Integer speakNeed;
 
+    private String speakerName;
+
+    private String adminNotes;
+
     /**
      * 对接人部门
      */
@@ -95,4 +99,6 @@ public class ReserveRecordReq {
      * 特殊要求
      */
     private String specialReq;
+
+    private Integer state;
 }
