@@ -2,6 +2,8 @@ package com.cf.visitor.api.response;
 
 import lombok.Data;
 
+import java.util.Date;
+
 @Data
 public class ReserveRecordResp {
 
@@ -12,6 +14,8 @@ public class ReserveRecordResp {
 	private Integer type;
 
 	private String recTime;
+
+	private Date reserveDate;
 
 	private String reserveTime;
 
