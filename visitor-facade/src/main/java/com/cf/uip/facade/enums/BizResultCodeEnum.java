@@ -42,6 +42,7 @@ public enum BizResultCodeEnum implements ResultCode {
     CANNOT_RESERVE_DATE_BEFORE(104008, "不能预约今日之前日期"),
     UNREVIEWWD_RESERVE_RECORD(104009, "预约记录未审核"),
     ALREADY_NOTICE_ADMINISTRATOR(104010, "已通知管理员"),
+    NO_RESERVERECORD_EXISTED(104011, "未查询到该预约记录"),
 
     /* 104 后台操作类*/
     NO_RECORD(104001, "该条记录不存在"),

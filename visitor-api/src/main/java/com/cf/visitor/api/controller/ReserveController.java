@@ -176,4 +176,22 @@ public class ReserveController {
         BeanConvertorUtils.copy(param, reserveEvaluateDTO);
         return reserveRecordService.evaluate(reserveEvaluateDTO);
     }
+
+    @PostMapping(value = "/detail")
+    @ApiOperation(value = "获取预约记录详情", notes = "获取预约记录详情")
+    public Result<ReserveRecordResp> getDetail(@RequestBody ReserveReq param) {
+        if (param.getReserveRecordId() == 0) {
+            return Result.buildErrorResult("id不能为空");
+        }
+        ReserveRecordBO detail = reserveRecordService.getDetail(param.getReserveRecordId());
+        /**
+         * 防止拷贝报错
+         */
+        if (detail == null) {
+            return Result.buildErrorResult(BizResultCodeEnum.NO_RESERVERECORD_EXISTED.getMsg());
+        }
+        ReserveRecordResp reserveRecordResp = new ReserveRecordResp();
+        BeanConvertorUtils.copy(detail, reserveRecordResp);
+        return Result.buildSuccessResult(reserveRecordResp);
+    }
 }

@@ -30,7 +30,7 @@ public interface ReserveRecordPOMapper {
     Integer updateStateByReserveRecordId(@Param("reserveRecordId") Long reserveRecordId, @Param("state") Integer state);
 
     // 查询state状态
-    ReserveRecordPO queryCurrentStateByReserveRecordId(Long reserveRecordId);
+    ReserveRecordPO queryCurrentReserveRecord(Long reserveRecordId);
 
     // 插入数据库
     Integer insert(ReserveRecordPO reserveRecordPO);

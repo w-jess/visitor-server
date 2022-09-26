@@ -159,7 +159,7 @@
     where reserve_record_id =#{reserveRecordId}
   </update>
 
-  <select id="queryCurrentStateByReserveRecordId" resultType="com.cf.visitor.dao.po.ReserveRecordPO">
+  <select id="queryCurrentReserveRecord" resultType="com.cf.visitor.dao.po.ReserveRecordPO">
     select
     <include refid="Base_Column_List"/>
     from reserve_record

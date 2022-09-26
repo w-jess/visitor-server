@@ -249,27 +249,7 @@ public class ReserveRecordService {
         List<ReserveRecordPO> records = currentUserDate.getRecords();
         List<ReserveRecordBO> reserveRecordBOS = BeanConvertorUtils.copyList(records, ReserveRecordBO.class);
         for (ReserveRecordBO record : reserveRecordBOS) {
-            Date reserveDate = record.getReserveDate();
-            String[] times = record.getReserveTime().split("-");
-            String formatDate = DateFormatUtils.format(reserveDate, "yyyy-MM-dd");
-            /**
-             * 预约时间之前，如果已通过，就设置有取消入口
-             */
-            if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 1 && record.getState() == StateEnum.STATE_PASSED.getCode()) {
-                record.setOptState(OptStateEnum.STATE_TO_BE_CANCELLED.getCode());
-            }
-            /**
-             * 预约时间之后，如果是已通过状态或者有到达态就设置为评价
-             */
-            if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 2 && (record.getState() == StateEnum.STATE_PASSED.getCode()) || record.getState() == StateEnum.STATE_ARRIVED.getCode()) {
-                record.setOptState(OptStateEnum.STATE_TO_BE_EVALUATED.getCode());
-            }
-            /**
-             * 在通过的前提下，预约时间内 , 显示已到达 （在时间段内&&已通过）||（在时间段内&&已到达）
-             */
-            if ((belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 0 && record.getState() == StateEnum.STATE_PASSED.getCode()) || ((belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 0 && record.getState() == StateEnum.STATE_ARRIVED.getCode()))) {
-                record.setOptState(OptStateEnum.STATE_ARRIVED.getCode());
-            }
+            setOptState(record);
             /**
              * 新增未审核状态有取消入口
              */
@@ -284,6 +264,41 @@ public class ReserveRecordService {
             record.setRecTime(DateFormatUtils.format(record.getReserveDate(), "yyyy/MM/dd") + " " + record.getReserveTime());
         }
         return new PageResponse<>(reserveRecordBOS, param.getPageNo(), currentUserDate.getTotal(), param.getPageSize());
+    }
+
+    /**
+     * 设置OptState
+     *
+     * @param record
+     */
+    private void setOptState(ReserveRecordBO record) {
+        Date reserveDate = record.getReserveDate();
+        String[] times = record.getReserveTime().split("-");
+        String formatDate = DateFormatUtils.format(reserveDate, "yyyy-MM-dd");
+        /**
+         * 预约时间之前，如果已通过，就设置有取消入口
+         */
+        if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 1 && record.getState() == StateEnum.STATE_PASSED.getCode()) {
+            record.setOptState(OptStateEnum.STATE_TO_BE_CANCELLED.getCode());
+        }
+        /**
+         * 预约时间之后，如果是已通过状态或者有到达态就设置为评价
+         */
+        if (belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 2 && (record.getState() == StateEnum.STATE_PASSED.getCode()) || record.getState() == StateEnum.STATE_ARRIVED.getCode()) {
+            record.setOptState(OptStateEnum.STATE_TO_BE_EVALUATED.getCode());
+        }
+        /**
+         * 在通过的前提下，预约时间内 , 显示已到达 （在时间段内&&已通过）||（在时间段内&&已到达）
+         */
+        if ((belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 0 && record.getState() == StateEnum.STATE_PASSED.getCode()) || ((belongCalendar(formatDate + " " + times[0], formatDate + " " + times[1], "yyyy-MM-dd HH:mm") == 0 && record.getState() == StateEnum.STATE_ARRIVED.getCode()))) {
+            record.setOptState(OptStateEnum.STATE_ARRIVED.getCode());
+        }
+        /**
+         * 新增未审核状态有取消入口
+         */
+        if (record.getState() == StateEnum.STATE_UNREVIEWED.getCode()) {
+            record.setOptState(OptStateEnum.STATE_TO_BE_CANCELLED.getCode());
+        }
     }
 
     /**
@@ -325,7 +340,7 @@ public class ReserveRecordService {
         /**
          * 查询当前state状态是否是已通过
          */
-        ReserveRecordPO queryReserveRecord = reserveRecordMapper.queryCurrentStateByReserveRecordId(reserveRecordId);
+        ReserveRecordPO queryReserveRecord = reserveRecordMapper.queryCurrentReserveRecord(reserveRecordId);
         /**
          * 预约时间之后无法点击已到达
          */
@@ -367,7 +382,7 @@ public class ReserveRecordService {
         /**
          * 判断当前状态是否是已通过,或未审核
          */
-        ReserveRecordPO reserveRecord = reserveRecordMapper.queryCurrentStateByReserveRecordId(reserveRecordId);
+        ReserveRecordPO reserveRecord = reserveRecordMapper.queryCurrentReserveRecord(reserveRecordId);
         if (reserveRecord.getState() != StateEnum.STATE_PASSED.getCode() && reserveRecord.getState() != StateEnum.STATE_UNREVIEWED.getCode()) {
             return Result.buildErrorResult("当前状态已改变，请刷新页面重新操作");
         }
@@ -410,7 +425,7 @@ public class ReserveRecordService {
         Long reserveRecordId = reserveEvaluatePO.getReserveRecordId();
         ReserveRecordPO reserveRecordPO = new ReserveRecordPO();
         reserveRecordPO.setReserveRecordId(reserveRecordId);
-        ReserveRecordPO currentReserveRecord = reserveRecordMapper.queryCurrentStateByReserveRecordId(reserveRecordId);
+        ReserveRecordPO currentReserveRecord = reserveRecordMapper.queryCurrentReserveRecord(reserveRecordId);
         /**
          * 如果记录为空那就是恶意调接口，
          */
@@ -437,5 +452,35 @@ public class ReserveRecordService {
          */
         reserveRecordMapper.updateStateByReserveRecordId(reserveRecordId, StateEnum.STATE_EVALUATED.getCode());
         return Result.buildSuccessResult();
+    }
+
+    /**
+     * 获取预约记录详情
+     *
+     * @param reserveRecordId
+     * @return
+     */
+    public ReserveRecordBO getDetail(Long reserveRecordId) {
+        ReserveRecordPO reserveRecordPO = reserveRecordMapper.queryCurrentReserveRecord(reserveRecordId);
+        if (reserveRecordPO == null) {
+            // 查询无记录
+            return null;
+        }
+        ReserveRecordBO reserveRecordBO = new ReserveRecordBO();
+        BeanConvertorUtils.copy(reserveRecordPO, reserveRecordBO);
+        reserveRecordBO.setRecTime(DateFormatUtils.format(reserveRecordBO.getReserveDate(), "yyyy/MM/dd") + " " + reserveRecordBO.getReserveTime());
+
+        /**
+         * 设置评价
+         */
+        if (reserveRecordBO.getState() == StateEnum.STATE_EVALUATED.getCode()) {
+            ReserveEvaluatePO evaluatePO = reserveEvaluateMapper.queryEvaluateByReserveEvaluate(reserveRecordId);
+            BeanConvertorUtils.copy(evaluatePO, reserveRecordBO);
+        }
+        /**
+         * 设置optState
+         */
+        setOptState(reserveRecordBO);
+        return reserveRecordBO;
     }
 }
