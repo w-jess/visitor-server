@@ -183,15 +183,13 @@ public class ReserveController {
         if (param.getReserveRecordId() == 0) {
             return Result.buildErrorResult("id不能为空");
         }
-        ReserveRecordBO detail = reserveRecordService.getDetail(param.getReserveRecordId());
+        Result<ReserveRecordBO> detail = reserveRecordService.getDetail(param.getReserveRecordId());
         /**
          * 防止拷贝报错
          */
-        if (detail == null) {
-            return Result.buildErrorResult(BizResultCodeEnum.NO_RESERVERECORD_EXISTED.getMsg());
+        if (detail.isSuccess() && null != detail.getData()) {
+            return Result.buildSuccessResult(BeanConvertorUtils.map(detail.getData(), ReserveRecordResp.class));
         }
-        ReserveRecordResp reserveRecordResp = new ReserveRecordResp();
-        BeanConvertorUtils.copy(detail, reserveRecordResp);
-        return Result.buildSuccessResult(reserveRecordResp);
+        return BeanConvertorUtils.map(detail, Result.class);
     }
 }

@@ -460,11 +460,11 @@ public class ReserveRecordService {
      * @param reserveRecordId
      * @return
      */
-    public ReserveRecordBO getDetail(Long reserveRecordId) {
+    public Result<ReserveRecordBO> getDetail(Long reserveRecordId) {
         ReserveRecordPO reserveRecordPO = reserveRecordMapper.queryCurrentReserveRecord(reserveRecordId);
         if (reserveRecordPO == null) {
             // 查询无记录
-            return null;
+            return Result.buildResult(BizResultCodeEnum.NO_RESERVERECORD_EXISTED);
         }
         ReserveRecordBO reserveRecordBO = new ReserveRecordBO();
         BeanConvertorUtils.copy(reserveRecordPO, reserveRecordBO);
@@ -481,6 +481,6 @@ public class ReserveRecordService {
          * 设置optState
          */
         setOptState(reserveRecordBO);
-        return reserveRecordBO;
+        return Result.buildSuccessResult(reserveRecordBO);
     }
 }
