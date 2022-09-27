@@ -85,7 +85,7 @@ public class AdminReserveController {
             exportItem.setRecNumber(item.getRecNumber());
             exportItem.setRecBusiness(item.getRecBusiness());
 
-            //导出数据 来访者姓名/对接人姓名
+            //导出数据 来访者姓名/联系人姓名
             String name = item.getName();
             String depName = item.getDepName();
             if (StringUtils.isNotBlank(name) && StringUtils.isNotBlank(depName)) {
@@ -96,7 +96,7 @@ public class AdminReserveController {
             }
             exportItem.setName(name);
 
-            //导出数据 手机号/对接人电话
+            //导出数据 手机号/联系人电话
             String tel = item.getTel();
             if (StringUtils.isBlank(tel)) {
                 tel = item.getDepTel();
