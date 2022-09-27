@@ -89,7 +89,8 @@ public class ReserveController {
         // 2.工业旅游
         if (type == TypeEnum.TYPE_INDUSTRIAL_TOURISM.getCode()) {
             // 对接人姓名，对接人电话，参观时间，人数，描述
-            if (StringUtils.isBlank(param.getDepTel()) || StringUtils.isBlank(param.getRecDesc())) {
+            // 需求更改： 对接人改成来访者
+            if (StringUtils.isBlank(param.getTel()) || StringUtils.isBlank(param.getRecDesc())) {
                 return Result.buildResult(BizResultCodeEnum.PARAM_ERROR);
             }
         }
@@ -104,14 +105,14 @@ public class ReserveController {
         // 4.参观交流
         if (type == TypeEnum.TYPE_VISIT_AND_COMMUNICATION.getCode()) {
             // 来访者单位、对接人姓名，对接人电话， 描述
-            if (StringUtils.isBlank(param.getRecBusiness()) || StringUtils.isBlank(param.getDepTel())) {
+            if (StringUtils.isBlank(param.getRecBusiness()) || StringUtils.isBlank(param.getTel())) {
                 return Result.buildResult(BizResultCodeEnum.PARAM_ERROR);
             }
         }
         // 6.其他
         if (type == TypeEnum.TYPE_OTHER.getCode()) {
             // 对接人姓名、电话，描述
-            if (StringUtils.isBlank(param.getDepTel())) {
+            if (StringUtils.isBlank(param.getTel())) {
                 return Result.buildResult(BizResultCodeEnum.PARAM_ERROR);
             }
         }

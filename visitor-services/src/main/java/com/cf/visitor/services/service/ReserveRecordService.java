@@ -56,6 +56,7 @@ public class ReserveRecordService {
     private String userId;
 
     public Result saveToReserveRecord(ReserveRecordDTO param) {
+        // todo: 工业旅游，其他字段修改
         /**
          * 判断时间段是否在当前日期之前
          */
@@ -136,6 +137,7 @@ public class ReserveRecordService {
                 "联系电话：" + phone + " \n";
         log.info("ding_test_msg_body_function:{}", phone);
         DingFacadeClient.reservePush(msg);
+        log.info("/n{}", msg);
     }
 
     private void dingTalkSend(ReserveRecordPO queryReserveRecord) {
