@@ -16,7 +16,7 @@
     <result column="rec_business" jdbcType="VARCHAR" property="recBusiness"/>
     <result column="rec_welcome" jdbcType="VARCHAR" property="recWelcome"/>
     <result column="speak_need" jdbcType="BIT" property="speakNeed"/>
-    <result column="speaker_names" jdbcType="VARCHAR" property="speakerName"/>
+    <result column="speaker_name" jdbcType="VARCHAR" property="speakerName"/>
     <result column="admin_notes" jdbcType="VARCHAR" property="adminNotes"/>
     <result column="department" jdbcType="VARCHAR" property="department"/>
     <result column="dep_name" jdbcType="VARCHAR" property="depName"/>
@@ -189,7 +189,7 @@
       </if>
     </where>
   </select>
-  <select id="getCurrentUserDate" resultMap="BaseResultMap">
+  <select id="getCurrentUser" resultMap="BaseResultMap">
     select
     <include refid="Base_Column_List"/>
     from reserve_record

@@ -247,7 +247,7 @@ public class ReserveRecordService {
 
         ReserveRecordPO reserveRecordPO = new ReserveRecordPO();
         BeanConvertorUtils.copy(param, reserveRecordPO);
-        IPage<ReserveRecordPO> currentUserDate = reserveRecordMapper.getCurrentUserDate(page, reserveRecordPO);
+        IPage<ReserveRecordPO> currentUserDate = reserveRecordMapper.getCurrentUser(page, reserveRecordPO);
         List<ReserveRecordPO> records = currentUserDate.getRecords();
         List<ReserveRecordBO> reserveRecordBOS = BeanConvertorUtils.copyList(records, ReserveRecordBO.class);
         for (ReserveRecordBO record : reserveRecordBOS) {

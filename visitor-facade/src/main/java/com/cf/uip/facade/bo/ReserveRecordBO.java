@@ -54,4 +54,6 @@ public class ReserveRecordBO {
 	private Integer evaluateRank;
 
 	private String evaluateDesc;
+
+	private String speakerName; // 讲解人
 }
