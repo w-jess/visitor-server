@@ -138,15 +138,15 @@ public class AdminReserveService {
         Integer state = recordPO.getState();
         Integer optState = reserveRecordPO.getState();
         Integer type = recordPO.getType();
-        String phone = recordPO.getDepTel();
+        String phone = recordPO.getTel();
         String content = "您好！您已预约成功，点击小程序了解详情。请按预约时间准时前往，CFMOTO期待您的到来！温馨提示：如不能按时到达请提前取消预约。(CFMOTO机车文化展厅)";
+        if (type == TypeEnum.TYPE_BUSINESS_VISIT.getCode() || type == TypeEnum.TYPE_GOVERNMENT_VISIT.getCode()) {
+            phone = recordPO.getDepTel();
+        }
         if (optState == StateEnum.STATE_CANCELLED.getCode()) {
             //取消操作
             if (state != StateEnum.STATE_PASSED.getCode()) {
                 return Result.buildErrorResult(BizResultCodeEnum.STATE_MISMATCH.getMsg());
-            }
-            if (type == TypeEnum.TYPE_PERSONAL.getCode()) {
-                phone = recordPO.getTel();
             }
             content = "您好！非常抱歉您的申请已被取消，稍后管理员将电话与您沟通，给您带来不便敬请谅解！(CFMOTO机车文化展厅)";
         } else if (optState == StateEnum.STATE_PASSED.getCode()) {
