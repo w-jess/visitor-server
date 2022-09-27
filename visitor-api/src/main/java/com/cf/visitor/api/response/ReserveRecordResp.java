@@ -56,4 +56,6 @@ public class ReserveRecordResp {
 	private String evaluateDesc;
 
 	private String speakerName; // 讲解人
+
+	private String adminNotes; // 管理员备注
 }

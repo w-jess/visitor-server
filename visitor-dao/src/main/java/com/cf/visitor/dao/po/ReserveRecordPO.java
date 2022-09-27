@@ -81,6 +81,9 @@ public class ReserveRecordPO {
      */
     private String speakerName;
 
+    /**
+     * 管理员备注
+     */
     private String adminNotes;
 
     /**
