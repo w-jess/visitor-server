@@ -58,7 +58,8 @@ public class ReserveTask {
      */
     @Async
 //    @Scheduled(cron = "0 0/1 * * * ? ") //间隔1分钟
-    @Scheduled(cron = "0 0 17 * * ? ") //每天17点
+//    @Scheduled(cron = "0 0 17 * * ? ") //每天17点
+    @Scheduled(cron = "0 25 9 * * ? ") //测试
     public void dingtalkExport() {
         try {
             String traceId = UUID.randomUUID().toString().replaceAll("-", "").toUpperCase();
