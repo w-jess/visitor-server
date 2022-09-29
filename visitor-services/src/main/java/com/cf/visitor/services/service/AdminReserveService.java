@@ -293,7 +293,7 @@ public class AdminReserveService {
                 String startTime = configPO.getRuleStartTm();
                 String endTime = configPO.getRuleEndTm();
                 if (upStartTm.equals(startTime) && upEndTm.equals(endTime)) {
-                    if (ruleNumber != configPO.getRuleNumber()) {
+                    if (!ruleNumber.equals(configPO.getRuleNumber())) {
                         ReserveRecordPO po = new ReserveRecordPO();
                         po.setReserveDate(ruleDate);
                         po.setType(TypeEnum.TYPE_PERSONAL.getCode());
