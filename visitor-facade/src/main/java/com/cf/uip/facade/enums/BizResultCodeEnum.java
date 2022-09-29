@@ -33,7 +33,7 @@ public enum BizResultCodeEnum implements ResultCode {
 
     /* 103 预约类*/
     NO_OPTIONAL_DATE(103001, "没有可选日期"),
-    NO_LEFT_NUMBER_CHOICE(103002, "当前时间段人数已满或后台没有配置该时间段"),
+    NO_LEFT_NUMBER_CHOICE(103002, "当前时间段人数已满"),
     ALREADY_RESERVED(103003, "您当前时间段已预约过"),
     EVALUATED_ALREADY(103004, "您已经评价过一次啦"),
     CANNOT_EVALUATE_BEFORE_REVERSED_TIME(103005, "未在预约时间之后，当前无法评价"),
