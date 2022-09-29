@@ -41,18 +41,21 @@ public class ReserveTask {
 //    @Scheduled(cron = "0 0/1 * * * ? ") //间隔1分钟
     @Scheduled(cron = "0 0 3 * * ? ") //每天凌晨3点
     public void createCalendars() {
-        String lockKey = RedisConstant.RESERVE_TASK_LOCK_KEY;
+        //防止两台机器同时跑任务
+        String lockKey = RedisConstant.JOB_CALENDARS_LOCK_KEY;
         RLock rLock = redissonUtil.getRLock(lockKey);
         try {
+            if (!redissonUtil.tryLock(rLock, RedisConstant.JOB_CALENDARS_LOCK_KEY_WAIT, RedisConstant.JOB_CALENDARS_LOCK_KEY_EXPIRE, TimeUnit.MINUTES)) {
+                log.info("createCalendars-repeat");
+                return;
+            }
+
             String traceId = UUID.randomUUID().toString().replaceAll("-", "").toUpperCase();
             MDC.put(traceId, traceId);
             if (!"prod".equals(profiles)) {
                 return;
             }
-            if (!redissonUtil.tryLock(rLock, RedisConstant.RESERVE_TASK_LOCK_KEY_WAIT, RedisConstant.RESERVE_TASK_LOCK_KEY_EXPIRE, TimeUnit.MINUTES)) {
-                log.error("定时任务获取锁失败");
-                return;
-            }
+
             long tm = System.currentTimeMillis();
             log.info("ReserveTaskStart");
             adminReserveService.createCalendars();
@@ -76,24 +79,25 @@ public class ReserveTask {
      */
     @Async
 //    @Scheduled(cron = "0 0/1 * * * ? ") //间隔1分钟
-//    @Scheduled(cron = "0 0 17 * * ? ") //每天17点
-    @Scheduled(cron = "0 8 10 * * ? ")
+    @Scheduled(cron = "0 0 17 * * ? ") //每天17点
     public void dingtalkExport() {
-        String lockKey = RedisConstant.RESERVE_TASK_LOCK_KEY;
+        //防止两台机器同时跑任务
+        String lockKey = RedisConstant.JOB_EXPORT_LOCK_KEY;
         RLock rLock = redissonUtil.getRLock(lockKey);
         try {
+            if (!redissonUtil.tryLock(rLock, RedisConstant.JOB_EXPORT_LOCK_KEY_WAIT, RedisConstant.JOB_EXPORT_LOCK_KEY_EXPIRE, TimeUnit.MINUTES)) {
+                log.info("dingtalkExport-repeat");
+                return;
+            }
+
             String traceId = UUID.randomUUID().toString().replaceAll("-", "").toUpperCase();
             MDC.put(traceId, traceId);
 
             String url = "https://192.168.1.116/#/audit/index";
             if ("prod".equals(profiles)) {
-                //TODO 生产环境链接
-                url = "";
+                url = "https://visitor.cfmoto.com/#/audit/index";
             }
-            if (!redissonUtil.tryLock(rLock, RedisConstant.RESERVE_TASK_LOCK_KEY_WAIT, RedisConstant.RESERVE_TASK_LOCK_KEY_EXPIRE, TimeUnit.MINUTES)) {
-                log.error("定时任务获取锁失败");
-                return;
-            }
+
             long tm = System.currentTimeMillis();
             log.info("dingtalkExportStart");
             DingFacadeClient.reservePush("【CFMOTO机车文化展厅】请点击查看次日接待详情 " + url);
