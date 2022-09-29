@@ -56,7 +56,6 @@ public class ReserveRecordService {
     private String userId;
 
     public Result saveToReserveRecord(ReserveRecordDTO param) {
-        // todo: 工业旅游，其他字段修改
         /**
          * 判断时间段是否在当前日期之前
          */
