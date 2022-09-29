@@ -130,7 +130,7 @@ public class ReserveRecordService {
         }
         recBussiness = StringUtils.isNotBlank(recBussiness) ? "来访单位：" + recBussiness + ",\n" : "";
         String msg = "【CFMOTO机车文化展厅】预约通知 \n" +
-                "您有新的预约申请，请点击查看" + name + "提交申请，\n" +
+                "您有新的预约申请，请查看" + name + "提交申请，\n" +
                 "预约时间" + timeStr + "，\n" +
                 recBussiness +
                 "联系电话：" + phone + " \n";
