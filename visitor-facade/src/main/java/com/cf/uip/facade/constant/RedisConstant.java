@@ -11,5 +11,9 @@ public interface RedisConstant {
     int USER_LOGIN_LOCK_KEY_WAIT = 0;
     int USER_LOGIN_LOCK_KEY_EXPIRE = 5;
 
+    //定时任务锁
+    String RESERVE_TASK_LOCK_KEY = "automat:reserve:task:lock:";
+    int RESERVE_TASK_LOCK_KEY_WAIT = 0;
+    int RESERVE_TASK_LOCK_KEY_EXPIRE = 5;
 
 }

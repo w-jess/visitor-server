@@ -1,9 +1,12 @@
 package com.cf.visitor.services.job;
 
 import com.cf.support.utils.DingAlarmUtils;
+import com.cf.support.utils.RedissonUtil;
+import com.cf.uip.facade.constant.RedisConstant;
 import com.cf.visitor.services.integration.DingFacadeClient;
 import com.cf.visitor.services.service.AdminReserveService;
 import lombok.extern.slf4j.Slf4j;
+import org.redisson.api.RLock;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
@@ -14,6 +17,7 @@ import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 
 @Slf4j
@@ -27,6 +31,9 @@ public class ReserveTask {
     @Resource
     private AdminReserveService adminReserveService;
 
+    @Resource
+    private RedissonUtil redissonUtil;
+
     /**
      * 每天凌晨3点创建钉钉日程
      */
@@ -34,10 +41,16 @@ public class ReserveTask {
 //    @Scheduled(cron = "0 0/1 * * * ? ") //间隔1分钟
     @Scheduled(cron = "0 0 3 * * ? ") //每天凌晨3点
     public void createCalendars() {
+        String lockKey = RedisConstant.RESERVE_TASK_LOCK_KEY;
+        RLock rLock = redissonUtil.getRLock(lockKey);
         try {
             String traceId = UUID.randomUUID().toString().replaceAll("-", "").toUpperCase();
             MDC.put(traceId, traceId);
             if (!"prod".equals(profiles)) {
+                return;
+            }
+            if (!redissonUtil.tryLock(rLock, RedisConstant.RESERVE_TASK_LOCK_KEY_WAIT, RedisConstant.RESERVE_TASK_LOCK_KEY_EXPIRE, TimeUnit.MINUTES)) {
+                log.error("定时任务获取锁失败");
                 return;
             }
             long tm = System.currentTimeMillis();
@@ -48,6 +61,11 @@ public class ReserveTask {
             log.error("ReserveTaskErr", e);
             DingAlarmUtils.alarmException("ReserveTaskErr" + e.getMessage());
         } finally {
+            try {
+                redissonUtil.unlock(rLock);
+            } catch (Exception e) {
+                log.error("解锁异常,key:[{}],e:", lockKey, e);
+            }
             MDC.clear();
         }
     }
@@ -58,8 +76,11 @@ public class ReserveTask {
      */
     @Async
 //    @Scheduled(cron = "0 0/1 * * * ? ") //间隔1分钟
-    @Scheduled(cron = "0 0 17 * * ? ") //每天17点
+//    @Scheduled(cron = "0 0 17 * * ? ") //每天17点
+    @Scheduled(cron = "0 8 10 * * ? ")
     public void dingtalkExport() {
+        String lockKey = RedisConstant.RESERVE_TASK_LOCK_KEY;
+        RLock rLock = redissonUtil.getRLock(lockKey);
         try {
             String traceId = UUID.randomUUID().toString().replaceAll("-", "").toUpperCase();
             MDC.put(traceId, traceId);
@@ -69,6 +90,10 @@ public class ReserveTask {
                 //TODO 生产环境链接
                 url = "";
             }
+            if (!redissonUtil.tryLock(rLock, RedisConstant.RESERVE_TASK_LOCK_KEY_WAIT, RedisConstant.RESERVE_TASK_LOCK_KEY_EXPIRE, TimeUnit.MINUTES)) {
+                log.error("定时任务获取锁失败");
+                return;
+            }
             long tm = System.currentTimeMillis();
             log.info("dingtalkExportStart");
             DingFacadeClient.reservePush("【CFMOTO机车文化展厅】请点击查看次日接待详情 " + url);
@@ -77,6 +102,11 @@ public class ReserveTask {
             log.error("dingtalkExportErr", e);
             DingAlarmUtils.alarmException("dingtalkExportErr" + e.getMessage());
         } finally {
+            try {
+                redissonUtil.unlock(rLock);
+            } catch (Exception e) {
+                log.error("解锁异常,key:[{}],e:", lockKey, e);
+            }
             MDC.clear();
         }
     }
