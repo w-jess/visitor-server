@@ -294,10 +294,6 @@ public class AdminReserveService {
                 if (!configPO.getRuleDate().equals(ruleDate)) {
                     throw new BusinessException(BizResultCodeEnum.NO_DATE.getMsg());
                 }
-                //过滤未修改配置
-                if (configPO.equals(updatePO)) {
-                    continue;
-                }
                 //判断修改的数据不能为空
                 String upStartTm = updatePO.getRuleStartTm();
                 Integer ruleNumber = updatePO.getRuleNumber();
@@ -311,6 +307,7 @@ public class AdminReserveService {
                 //修改前的配置与预约记录是否有冲突
                 String startTime = configPO.getRuleStartTm();
                 String endTime = configPO.getRuleEndTm();
+                //过滤未修改配置
                 if (upStartTm.equals(startTime) && upEndTm.equals(endTime)) {
                     if (!ruleNumber.equals(configPO.getRuleNumber())) {
                         ReserveRecordPO po = new ReserveRecordPO();
