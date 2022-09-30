@@ -1,5 +1,6 @@
 package com.cf.visitor.services.service;
 
+import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cf.support.exception.BusinessException;
@@ -219,6 +220,18 @@ public class AdminReserveService {
         return mapList;
     }
 
+    public List<Map<String, String>> getConfigMapList(Date date) {
+        List<ReserveRuleConfigPO> records = reserveRuleConfigPOMapper.getRuleRecordsByDate(date);
+        List<Map<String, String>> mapArrayList = new ArrayList<>();
+        for (ReserveRuleConfigPO record : records) {
+            Map<String, String> map = new HashMap<>();
+            map.put("start", CFDateUtils.formatDate(date + record.getRuleStartTm()));
+            map.put("end", CFDateUtils.formatDate(date + record.getRuleEndTm()));
+            mapArrayList.add(map);
+        }
+        return mapArrayList;
+    }
+
     public Result checkConfig(Long reserveRuleConfigId) {
         ReserveRuleConfigPO ruleConfig = reserveRuleConfigPOMapper.selectByPrimaryKey(reserveRuleConfigId);
         if (ruleConfig == null) {
@@ -265,22 +278,28 @@ public class AdminReserveService {
         String date = DateFormatUtils.format(ruleDate, "yyyy-MM-dd");
 
         //批量删除操作
-        if (deleteList != null && !deleteList.isEmpty()) {
+        if (CollectionUtil.isNotEmpty(deleteList)) {
             reserveRuleConfigPOMapper.deleteList(deleteList);
         }
 
         //批量修改操作
-        if (updateList != null && !updateList.isEmpty()) {
+        if (CollectionUtil.isNotEmpty(updateList)) {
+            List<Map<String, String>> mapArrayList = getConfigMapList(ruleDate);
             List<Map<String, String>> mapList = getMapList(ruleDate, date);
             for (ReserveRuleConfigPO updatePO : updateList) {
                 String upStartTm = updatePO.getRuleStartTm();
                 Integer ruleNumber = updatePO.getRuleNumber();
                 String upEndTm = updatePO.getRuleEndTm();
-                if (upStartTm == null || StringUtils.isBlank(upStartTm) || upEndTm == null || StringUtils.isBlank(upEndTm)) {
+                if (StringUtils.isBlank(upStartTm) || StringUtils.isBlank(upEndTm)) {
                     throw new BusinessException(BizResultCodeEnum.NO_TIME.getMsg());
                 }
                 if (ruleNumber == null) {
                     throw new BusinessException(BizResultCodeEnum.NO_NUMBER.getMsg());
+                }
+                //修改后的配置时间与其他的配置时间是否冲突
+                //TODO 修改之后的时间也要判断冲突
+                if (!CFDateUtils.isNormal(date + upStartTm, date + upEndTm, mapArrayList)) {
+                    throw new BusinessException(BizResultCodeEnum.PERIOD_OVERLAP.getMsg());
                 }
                 //修改前的配置与预约记录是否有冲突
                 ReserveRuleConfigPO configPO = reserveRuleConfigPOMapper.selectByPrimaryKey(updatePO.getReserveRuleConfigId());
@@ -314,19 +333,12 @@ public class AdminReserveService {
         }
 
         //批量新增并判断时间段重合
-        if (addList != null && !addList.isEmpty()) {
-            List<ReserveRuleConfigPO> records = reserveRuleConfigPOMapper.getRuleRecordsByDate(ruleDate);
-            List<Map<String, String>> mapArrayList = new ArrayList<>();
-            for (ReserveRuleConfigPO record : records) {
-                Map<String, String> map = new HashMap<>();
-                map.put("start", CFDateUtils.formatDate(date + record.getRuleStartTm()));
-                map.put("end", CFDateUtils.formatDate(date + record.getRuleEndTm()));
-                mapArrayList.add(map);
-            }
+        if (CollectionUtil.isNotEmpty(addList)) {
+            List<Map<String, String>> mapArrayList = getConfigMapList(ruleDate);
             for (ReserveRuleConfigPO addPO : addList) {
                 String startTime = addPO.getRuleStartTm();
                 String endTime = addPO.getRuleEndTm();
-                if (startTime == null || StringUtils.isBlank(startTime) || endTime == null || StringUtils.isBlank(endTime)) {
+                if (StringUtils.isBlank(startTime) || StringUtils.isBlank(endTime)) {
                     throw new BusinessException(BizResultCodeEnum.NO_TIME.getMsg());
                 }
                 if (addPO.getRuleNumber() == null) {
