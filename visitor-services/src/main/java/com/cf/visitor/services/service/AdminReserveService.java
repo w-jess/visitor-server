@@ -284,9 +284,20 @@ public class AdminReserveService {
 
         //批量修改操作
         if (CollectionUtil.isNotEmpty(updateList)) {
-            List<Map<String, String>> mapArrayList = getConfigMapList(ruleDate);
             List<Map<String, String>> mapList = getMapList(ruleDate, date);
             for (ReserveRuleConfigPO updatePO : updateList) {
+                ReserveRuleConfigPO configPO = reserveRuleConfigPOMapper.selectByPrimaryKey(updatePO.getReserveRuleConfigId());
+                if (configPO == null) {
+                    throw new BusinessException(BizResultCodeEnum.NO_RECORD.getMsg());
+                }
+                if (!configPO.getRuleDate().equals(ruleDate)) {
+                    throw new BusinessException(BizResultCodeEnum.NO_DATE.getMsg());
+                }
+                //过滤未修改配置
+                if (configPO.equals(updatePO)) {
+                    continue;
+                }
+                //判断修改的数据不能为空
                 String upStartTm = updatePO.getRuleStartTm();
                 Integer ruleNumber = updatePO.getRuleNumber();
                 String upEndTm = updatePO.getRuleEndTm();
@@ -296,19 +307,7 @@ public class AdminReserveService {
                 if (ruleNumber == null) {
                     throw new BusinessException(BizResultCodeEnum.NO_NUMBER.getMsg());
                 }
-                //修改后的配置时间与其他的配置时间是否冲突
-                //TODO 修改之后的时间也要判断冲突
-                if (!CFDateUtils.isNormal(date + upStartTm, date + upEndTm, mapArrayList)) {
-                    throw new BusinessException(BizResultCodeEnum.PERIOD_OVERLAP.getMsg());
-                }
                 //修改前的配置与预约记录是否有冲突
-                ReserveRuleConfigPO configPO = reserveRuleConfigPOMapper.selectByPrimaryKey(updatePO.getReserveRuleConfigId());
-                if (configPO == null) {
-                    throw new BusinessException(BizResultCodeEnum.NO_RECORD.getMsg());
-                }
-                if (!configPO.getRuleDate().equals(ruleDate)) {
-                    throw new BusinessException(BizResultCodeEnum.NO_DATE.getMsg());
-                }
                 String startTime = configPO.getRuleStartTm();
                 String endTime = configPO.getRuleEndTm();
                 if (upStartTm.equals(startTime) && upEndTm.equals(endTime)) {
@@ -329,6 +328,7 @@ public class AdminReserveService {
                     }
                 }
             }
+            //TODO 判断与已配置时间的冲突
             reserveRuleConfigPOMapper.updateRecords(updateList);
         }
 
