@@ -286,7 +286,8 @@ public class AdminReserveService {
         if (CollectionUtil.isNotEmpty(updateList)) {
             List<Map<String, String>> mapList = getMapList(ruleDate, date);
             for (ReserveRuleConfigPO updatePO : updateList) {
-                ReserveRuleConfigPO configPO = reserveRuleConfigPOMapper.selectByPrimaryKey(updatePO.getReserveRuleConfigId());
+                Long updateId = updatePO.getReserveRuleConfigId();
+                ReserveRuleConfigPO configPO = reserveRuleConfigPOMapper.selectByPrimaryKey(updateId);
                 if (configPO == null) {
                     throw new BusinessException(BizResultCodeEnum.NO_RECORD.getMsg());
                 }
@@ -328,7 +329,6 @@ public class AdminReserveService {
                     }
                 }
             }
-            //TODO 判断与已配置时间的冲突
             reserveRuleConfigPOMapper.updateRecords(updateList);
         }
 
