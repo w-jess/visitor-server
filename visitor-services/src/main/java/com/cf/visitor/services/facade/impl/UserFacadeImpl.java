@@ -4,11 +4,11 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.cf.support.authertication.token.TokenManager;
 import com.cf.support.authertication.token.dto.UserSessionDTO;
-import com.cf.support.config.WechatBean;
+import com.cf.support.bean.IdWorker;
+import com.cf.support.bean.WechatBean;
 import com.cf.support.result.Result;
 import com.cf.support.utils.BeanConvertorUtils;
 import com.cf.support.utils.DingAlarmUtils;
-import com.cf.support.utils.IdWorkUtil;
 import com.cf.support.utils.RedissonUtil;
 import com.cf.uip.facade.bo.UserLoginBO;
 import com.cf.uip.facade.constant.RedisConstant;
@@ -38,6 +38,8 @@ public class UserFacadeImpl implements UserFacade {
     private TokenManager tokenManager;
     @Resource
     private WechatBean wechatBean;
+    @Resource
+    private IdWorker idWorker;
 
     @Override
     public Result<UserLoginBO> loginByCode(String code) {
@@ -66,7 +68,7 @@ public class UserFacadeImpl implements UserFacade {
             //如果用户不存在则进行注册
             if (null == user) {
                 user = new UserPO();
-                user.setUserId(IdWorkUtil.nextId());
+                user.setUserId(idWorker.nextId());
                 user.setOpenId(openId);
                 userService.saveUser(user);
             } else {

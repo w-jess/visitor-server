@@ -14,9 +14,9 @@ if [ -n "$PID" ]; then
 	echo "before: $PID"
 
     kill -15 $PID
-    #每5秒判断进程是否已经被杀掉，如果超过120秒没有被杀掉，退出脚本
+    #每5秒判断进程是否已经被杀掉，如果超过60秒没有被杀掉，退出脚本
     i=5
-    while [ $i -le 120 ];do
+    while [ $i -le 60 ];do
       sleep 5
       echo "===After $i seconds==="
       AfterPID=`ps -ef | grep java | grep $app |awk '{print $2}'`
@@ -26,12 +26,13 @@ if [ -n "$PID" ]; then
         echo "===$app already been killed==="
         break
       else
-        if [ $i -lt 120 ];then
+        if [ $i -lt 60 ];then
           echo "===$app is being killed==="
           i=$[i+5]
         else
-          echo "===$app cannot been killed==="
-          exit 1
+          echo "==kill -9 start=="
+	        kill -9 $PID
+          echo "==kill -9 end=="
         fi
       fi
     done
