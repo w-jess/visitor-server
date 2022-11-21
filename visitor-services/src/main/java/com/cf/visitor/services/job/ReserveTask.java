@@ -52,7 +52,7 @@ public class ReserveTask {
 
             String traceId = UUID.randomUUID().toString().replaceAll("-", "").toUpperCase();
             MDC.put(traceId, traceId);
-            if (!"dev".equals(profiles)) {
+            if (!"prod".equals(profiles)) {
                 return;
             }
 
