@@ -74,11 +74,8 @@ public class ReserveRecordService {
         if (param.getType() == TypeEnum.TYPE_PERSONAL.getCode()) {
             Boolean flag = false;
             List<ReserveValidTimeBO> validateTimes = getValidateTime(param.getReserveDate());
-            for (ReserveValidTimeBO validateTimeMap : validateTimes) {
-                if (validateTimeMap.getText().equals(param.getReserveTime())) {
-                    flag = true;
-                }
-            }
+
+            flag = validateTimes.stream().anyMatch(validateTime -> validateTime.getText().equals(param.getReserveTime()));
             if (!flag) {
                 return Result.buildResult(BizResultCodeEnum.NO_LEFT_NUMBER_CHOICE);
             }

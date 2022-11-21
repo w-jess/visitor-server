@@ -52,7 +52,7 @@ public class ReserveTask {
 
             String traceId = UUID.randomUUID().toString().replaceAll("-", "").toUpperCase();
             MDC.put(traceId, traceId);
-            if (!"prod".equals(profiles)) {
+            if (!"dev".equals(profiles)) {
                 return;
             }
 
@@ -79,7 +79,8 @@ public class ReserveTask {
      */
     @Async
 //    @Scheduled(cron = "0 0/1 * * * ? ") //间隔1分钟
-    @Scheduled(cron = "0 0 17 * * ? ") //每天17点
+//    @Scheduled(cron = "0 0 17 * * ? ") //每天17点
+    @Scheduled(cron = "0 47 10 * * ?")
     public void dingtalkExport() {
         //防止两台机器同时跑任务
         String lockKey = RedisConstant.JOB_EXPORT_LOCK_KEY;
