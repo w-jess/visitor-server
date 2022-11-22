@@ -51,7 +51,7 @@ public class ReserveTask {
             }
 
             String traceId = UUID.randomUUID().toString().replaceAll("-", "").toUpperCase();
-            MDC.put(traceId, traceId);
+            MDC.put("traceId", traceId);
             if (!"prod".equals(profiles)) {
                 return;
             }
@@ -91,7 +91,7 @@ public class ReserveTask {
             }
 
             String traceId = UUID.randomUUID().toString().replaceAll("-", "").toUpperCase();
-            MDC.put(traceId, traceId);
+            MDC.put("traceId", traceId);
 
             String url = "https://192.168.1.116/#/audit/index";
             if ("prod".equals(profiles)) {
