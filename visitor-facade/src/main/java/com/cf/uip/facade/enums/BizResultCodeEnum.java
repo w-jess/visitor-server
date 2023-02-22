@@ -26,7 +26,7 @@ public enum BizResultCodeEnum implements ResultCode {
 
 
     /* 102 用户类 */
-    USER_UN_EXSIT(102001, "用户不存在"),
+    USER_UN_EXIST(102001, "用户不存在"),
     USER_UN_LOGIN(102002, "用户未登录"),
     WX_CODE_SESSION_ERROR(102003, "code获取session失败"),
     USER_CLOSED(102004, "用户已封禁"),

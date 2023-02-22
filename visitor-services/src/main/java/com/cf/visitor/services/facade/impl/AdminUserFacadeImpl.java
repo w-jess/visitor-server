@@ -34,6 +34,8 @@ public class AdminUserFacadeImpl implements AdminUserFacade {
     @Resource
     private RedisUtil redisUtil;
 
+    private String serverName = "visitor";
+
 
     public static void main(String[] args) {
         System.out.println(DigestUtils.md5DigestAsHex("CFDL15244123456".getBytes()));
@@ -58,6 +60,7 @@ public class AdminUserFacadeImpl implements AdminUserFacade {
         sessionDTO.setAdminName(user.getAdminName());
         sessionDTO.setIsSuper(user.getIsSuper());
         sessionDTO.setEmplNo(emplNo);
+        sessionDTO.setServerName(serverName);
         String token = tokenManager.buildAdminToken(sessionDTO);
         LoginBackBO result = new LoginBackBO();
         result.setToken(token);
