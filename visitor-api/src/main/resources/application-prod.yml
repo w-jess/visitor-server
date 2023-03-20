@@ -49,6 +49,10 @@ dingtalk:
   keyWord: visitor
   url: https://oapi.dingtalk.com/robot/send?access_token=05c62444d9f02bb5c1b07cf6cd28222fe7ef3663a63e26e433b74dc61e1d2e03
 
+gateway:
+  url: https://uip-gateway.cfmoto.com
+  cfmotoAppKey:
+    sms: efb1715b8bc842c6f927bef91fcf858b545654dee6956fcfcf47532105930962
 
 sms:
   account: 181305

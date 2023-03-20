@@ -23,6 +23,7 @@ import com.cf.visitor.dao.po.ReserveEvaluatePO;
 import com.cf.visitor.dao.po.ReserveRecordPO;
 import com.cf.visitor.dao.po.ReserveRuleConfigPO;
 import com.cf.visitor.services.integration.DingFacadeClient;
+import com.cf.visitor.services.integration.SmsClient;
 import com.cf.visitor.services.properties.SmsProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.time.DateFormatUtils;
@@ -54,6 +55,9 @@ public class ReserveRecordService {
 
     @Value("${dingCalendar.userId}")
     private String userId;
+
+    @Resource
+    private SmsClient smsClient;
 
     public Result saveToReserveRecord(ReserveRecordDTO param) {
 
@@ -116,7 +120,7 @@ public class ReserveRecordService {
 
     // 发短信
     private void smsSend(String phone) {
-        SmsUtil.sendSms(sms.getExtno(), sms.getAccount(), sms.getPassword(), phone, "您好！您已预约成功，点击小程序了解详情。请按预约时间准时前往，CFMOTO期待您的到来！温馨提示：如不能按时到达请提前取消预约。地址：临平区绿洲路16号春风动力南园区(CFMOTO机车文化展厅)");
+        smsClient.sendSms(sms.getExtno(), sms.getAccount(), sms.getPassword(), phone, "您好！您已预约成功，点击小程序了解详情。请按预约时间准时前往，CFMOTO期待您的到来！温馨提示：如不能按时到达请提前取消预约。地址：临平区绿洲路16号春风动力南园区(CFMOTO机车文化展厅)");
     }
 
     // 钉钉通知
