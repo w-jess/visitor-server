@@ -3,6 +3,7 @@ package com.cf.visitor.services.integration;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.cf.support.result.Result;
+import com.cf.support.utils.DingAlarmUtils;
 import com.cf.support.utils.HttpClientUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -48,9 +49,10 @@ public class SmsClient {
             log.info("sendSms,result={}", result);
             JSONObject jsonObject = JSONObject.parseObject(result);
             return "0".equals(jsonObject.getString("status")) && jsonObject.getInteger("balance") > 0 ? Result.buildSuccessResult() : Result.buildErrorResult("短信发送异常" + result);
-        } catch (Exception var8) {
-            log.error("sendSMSErr", var8);
-            return Result.buildErrorResult("短信发送异常" + var8.getMessage());
+        } catch (Exception e) {
+            log.error("sendSMSErr", e);
+            DingAlarmUtils.alarmException("VisitorSendSmsErr:" + e.getMessage());
+            return Result.buildErrorResult("短信发送异常" + e.getMessage());
         }
     }
 }
