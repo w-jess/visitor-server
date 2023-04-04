@@ -12,6 +12,31 @@
             <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level --- [%thread] %logger{36} : [%X{traceId}] %msg%n</pattern>
         </encoder>
     </appender>
+    <!-- logstash -->
+    <appender name="stash" class="net.logstash.logback.appender.LogstashTcpSocketAppender">
+        <!--  这是是logstash服务器地址 端口-->
+        <destination>127.0.0.1:8888</destination>
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>TRACE</level>
+        </filter>
+        <!--输出的格式，推荐使用这个-->
+        <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+
+            <providers>
+                <timestamp>UTC</timestamp>
+                <pattern>
+                    <pattern>
+                        {
+                        "level": "%level",
+                        "name": "visitor",
+                        "traceId": "%X{traceId}",
+                        "message": "%message"
+                        }
+                    </pattern>
+                </pattern>
+            </providers>
+        </encoder>
+    </appender>
 
     <!-- 文件输出 -->
     <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
@@ -41,6 +66,7 @@
         <root level="INFO">
             <appender-ref ref="FILE"/>
             <appender-ref ref="CONSOLE-WITH-COLOR"/>
+            <appender-ref ref="stash"/>
         </root>
     </springProfile>
 
@@ -48,6 +74,7 @@
         <root level="DEBUG">
             <appender-ref ref="CONSOLE-WITH-COLOR"/>
             <appender-ref ref="FILE"/>
+            <appender-ref ref="stash"/>
         </root>
     </springProfile>
 </configuration>
