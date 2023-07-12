@@ -1,8 +1,6 @@
 package com.cf.visitor.api.aspect;
 
 import com.alibaba.fastjson.JSON;
-import com.cf.support.authertication.AdminUserContextHolder;
-import com.cf.support.authertication.token.dto.AdminSessionDTO;
 import com.cf.support.utils.IpUtil;
 import com.cf.visitor.api.annotation.AdminOptLogTitle;
 import com.cf.visitor.dao.po.AdminOptLog;
@@ -75,15 +73,13 @@ public class OptLogAspect {
         try {
             //保存操作记录表
             AdminOptLog item = new AdminOptLog();
-            AdminSessionDTO currentUser = AdminUserContextHolder.get();
-            item.setAdminUserId(currentUser.getAdminId());
-            item.setAdminName(currentUser.getAdminName());
             item.setExecuteTime(time);
             item.setOptTitle(optTitle);
             item.setIp(IpUtil.getIp(request));
             item.setParams(params);
             item.setResponse(JSON.toJSONString(result));
-            adminOptLogService.save(item);
+            String token = request.getHeader("token");
+            adminOptLogService.save(item, token);
         } catch (Exception e) {
             log.error("操作日志记录异常,e:",e);
         }

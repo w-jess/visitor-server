@@ -11,7 +11,7 @@ import com.cf.uip.facade.bo.LoginBackBO;
 public interface AdminUserFacade {
     Result<LoginBackBO> login(String emplNo, String password);
 
-    Result logout(Long adminId);
+    Result logout(String adminId);
 
     Result updatePwd(String emplNo, String oldPassword,String newPassword);
 

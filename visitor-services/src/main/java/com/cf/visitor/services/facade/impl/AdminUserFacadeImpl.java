@@ -56,7 +56,7 @@ public class AdminUserFacadeImpl implements AdminUserFacade {
             return Result.buildErrorResult("密码不正确");
         }
         AdminSessionDTO sessionDTO = new AdminSessionDTO();
-        sessionDTO.setAdminId(user.getAdminUserId());
+        sessionDTO.setAdminId(user.getAdminUserId().toString());
         sessionDTO.setAdminName(user.getAdminName());
         sessionDTO.setIsSuper(user.getIsSuper());
         sessionDTO.setEmplNo(emplNo);
@@ -71,7 +71,7 @@ public class AdminUserFacadeImpl implements AdminUserFacade {
     }
 
     @Override
-    public Result logout(Long adminId) {
+    public Result logout(String adminId) {
         String userKey = TokenRedisConstant.ADMIN_SESSION_PREFIX + adminId;
         redisUtil.del(userKey);
         return Result.buildSuccessResult();
