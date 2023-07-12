@@ -47,10 +47,26 @@
       <groupId>org.springframework</groupId>
       <artifactId>spring-aspects</artifactId>
     </dependency>
+    <!--    <dependency>-->
+    <!--      <groupId>net.logstash.logback</groupId>-->
+    <!--      <artifactId>logstash-logback-encoder</artifactId>-->
+    <!--    </dependency>-->
+
     <dependency>
-      <groupId>net.logstash.logback</groupId>
-      <artifactId>logstash-logback-encoder</artifactId>
+      <groupId>ch.qos.logback</groupId>
+      <artifactId>logback-classic</artifactId>
+      <version>1.2.3</version>
+      <scope>runtime</scope>
     </dependency>
+
+    <dependency>
+      <groupId>com.github.danielwegener</groupId>
+      <artifactId>logback-kafka-appender</artifactId>
+      <version>0.2.0-RC1</version>
+      <scope>runtime</scope>
+    </dependency>
+
+
   </dependencies>
 
 

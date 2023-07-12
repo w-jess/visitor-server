@@ -64,3 +64,6 @@ dingCalendar:
   userId: VYSQuRSfsrDWO9WnHGPrngiEiE #彭艳
 #  userId: C4iSq4Q5H6XbWO9WnHGPrngiEiE #陈佳佳
 
+log:
+  topic: prod-log
+  address: 47.98.128.233:9092,47.97.22.216:9092,47.98.158.231:9092

@@ -1,40 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <configuration>
     <contextName>logback-spring</contextName>
-    <property name="service.name" value="visitor-api" />
-    <property name="log.dir" value="/usr/local/app/logs/visitor/" />
-    <property name="log.path" value="${log.dir}/${service.name}.log" />
-    <include resource="org/springframework/boot/logging/logback/defaults.xml" />
+    <property name="service.name" value="visitor-api"/>
+    <property name="log.dir" value="/usr/local/app/logs/visitor/"/>
+    <property name="log.path" value="${log.dir}/${service.name}.log"/>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <springProperty scope="context" name="topic" source="log.topic"/>
+    <springProperty scope="context" name="address" source="log.address"/>
     <!-- 控制台输出-带颜色 -->
     <appender name="CONSOLE-WITH-COLOR" class="ch.qos.logback.core.ConsoleAppender">
         <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
             <pattern>${CONSOLE_LOG_PATTERN}</pattern>
             <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level --- [%thread] %logger{36} : [%X{traceId}] %msg%n</pattern>
-        </encoder>
-    </appender>
-    <!-- logstash -->
-    <appender name="stash" class="net.logstash.logback.appender.LogstashTcpSocketAppender">
-        <!--  这是是logstash服务器地址 端口-->
-        <destination>127.0.0.1:8888</destination>
-        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
-            <level>TRACE</level>
-        </filter>
-        <!--输出的格式，推荐使用这个-->
-        <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
-
-            <providers>
-                <timestamp>UTC</timestamp>
-                <pattern>
-                    <pattern>
-                        {
-                        "level": "%level",
-                        "name": "visitor",
-                        "traceId": "%X{traceId}",
-                        "message": "%message"
-                        }
-                    </pattern>
-                </pattern>
-            </providers>
         </encoder>
     </appender>
 
@@ -62,19 +39,39 @@
         </encoder>
     </appender>
 
+    <appender name="kafkaAppender" class="com.github.danielwegener.logback.kafka.KafkaAppender">
+        <encoder>
+            <!--<pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>-->
+            <pattern>{"name": "visitor","thread":"%thread","topic": "${topic}","traceId":
+                "%X{traceId}","level":"%-5level","message":"%msg"}
+            </pattern>
+        </encoder>
+        <topic>${topic}</topic>
+        <keyingStrategy class="com.github.danielwegener.logback.kafka.keying.NoKeyKeyingStrategy"/>
+        <deliveryStrategy class="com.github.danielwegener.logback.kafka.delivery.AsynchronousDeliveryStrategy"/>
+
+
+        <producerConfig>bootstrap.servers=${address}</producerConfig>
+
+        <appender-ref ref="CONSOLE-WITH-COLOR"/>
+    </appender>
+    <appender name="async" class="ch.qos.logback.classic.AsyncAppender">
+        <appender-ref ref="kafkaAppender"/>
+    </appender>
+
     <springProfile name="prod">
         <root level="INFO">
             <appender-ref ref="FILE"/>
             <appender-ref ref="CONSOLE-WITH-COLOR"/>
-            <appender-ref ref="stash"/>
+            <appender-ref ref="kafkaAppender"/>
         </root>
     </springProfile>
 
     <springProfile name="dev,test">
-        <root level="DEBUG">
+        <root level="INFO">
             <appender-ref ref="CONSOLE-WITH-COLOR"/>
             <appender-ref ref="FILE"/>
-            <appender-ref ref="stash"/>
+            <appender-ref ref="kafkaAppender"/>
         </root>
     </springProfile>
 </configuration>

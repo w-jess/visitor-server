@@ -66,3 +66,7 @@ dingCalendar:
 #  userId: B61PF8laSYDkhl1lFvfEjgiEiE #李鹏云
 #  userId: qQ22qVIP6SdCrSr1QYcii1wiEiE #吴鸿萱
 #  userId: VYSQuRSfsrDWO9WnHGPrngiEiE #彭艳
+
+log:
+  topic: test-log
+  address: 47.98.128.233:9092,47.97.22.216:9092,47.98.158.231:9092
