@@ -40,11 +40,22 @@
     </appender>
 
     <appender name="kafkaAppender" class="com.github.danielwegener.logback.kafka.KafkaAppender">
-        <encoder>
-            <!--<pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>-->
-            <pattern>{"name": "visitor","thread":"%thread","topic": "${topic}","traceId":
-                "%X{traceId}","level":"%-5level","message":"%msg"}
-            </pattern>
+        <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+
+            <providers>
+                <timestamp>UTC</timestamp>
+                <pattern>
+                    <pattern>
+                        {
+                        "level": "%level",
+                        "name": "visitor",
+                        "traceId": "%X{traceId}",
+                        "topic": "${topic}",
+                        "message": "%message"
+                        }
+                    </pattern>
+                </pattern>
+            </providers>
         </encoder>
         <topic>${topic}</topic>
         <keyingStrategy class="com.github.danielwegener.logback.kafka.keying.NoKeyKeyingStrategy"/>
