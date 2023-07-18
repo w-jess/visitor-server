@@ -6,6 +6,9 @@ spring:
     password: Cfmoto@123
     type: com.alibaba.druid.pool.DruidDataSource
     druid:
+      stat-view-servlet:
+        # 是否启用StatViewServlet(监控页面),默认true-启动，false-不启动，漏洞扫描有问题，需要关闭
+        enabled: false
       initial-size: 2
       min-idle: 1
       max-active: 10
