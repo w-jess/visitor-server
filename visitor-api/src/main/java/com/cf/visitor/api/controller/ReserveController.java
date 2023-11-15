@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-import java.util.*;
+import java.util.List;
 import java.util.regex.Pattern;
 
 /**
@@ -185,6 +185,9 @@ public class ReserveController {
             return Result.buildErrorResult("id不能为空");
         }
         Result<ReserveRecordBO> detail = reserveRecordService.getDetail(param.getReserveRecordId());
+        if (!getUser().getUserId().equals(detail.getData().getUserId())) {
+            return Result.buildErrorResult("预约记录详情获取失败,只能本人查看");
+        }
         /**
          * 防止拷贝报错
          */
